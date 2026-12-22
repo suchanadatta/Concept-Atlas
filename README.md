@@ -98,8 +98,9 @@ git: `scripts/fetch_data.py` restores it from Hugging Face.
 
 ## Licence and rights
 
-The software is distributed under the [GNU General Public License v3.0](LICENSE). The collection is
-released under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+The software is distributed under the [GNU General Public License v3.0](LICENSE). The collection (the
+OCR output, passage index, concept atlas and evaluation data this project produced) is released under
+[Creative Commons Attribution 4.0](LICENSE-DATA).
 
 Third-party material keeps its own terms: the JavaScript libraries and fonts in
 `concept_maps/graph-ui/vendor/`, the OCR patch (the licence of

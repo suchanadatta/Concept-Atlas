@@ -68,6 +68,9 @@ Pages are counted from 0 in the files, and from 1 in the app.
 
 ## Rights
 
+The collection this project produced is released under CC BY 4.0 ([LICENSE-DATA](../LICENSE-DATA));
+the code is GPL-3.0 ([LICENSE](../LICENSE)).
+
 The scans and most typed texts are of works printed before 1800. Some sources are modern
 scholarly editions (for example the Clarendon *Correspondence of John Locke*); their
 text remains under the publishers' copyright, and nothing here grants a licence to it.
