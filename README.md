@@ -28,7 +28,7 @@ The app shows the atlas once it is downloaded, and the 202-concept graph otherwi
 
 A four-minute narrated tour of search, the page reader, the concept map and the chat.
 
-https://github.com/user-attachments/assets/2e89ee41-78c4-4712-b45d-9bd9429817d6
+https://github.com/user-attachments/assets/2e6774ef-952b-44ed-bfb2-39037f06e155
 
 The 1080p file is in the repository ([docs/media/concept-atlas-demo.mp4](docs/media/concept-atlas-demo.mp4), 10 MB),
 and a higher-bitrate copy (64 MB) is on the
