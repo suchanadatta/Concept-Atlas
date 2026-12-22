@@ -5,7 +5,7 @@ Wants=concept-atlas-jasper.service concept-atlas-chat.service
 
 [Service]
 Type=simple
-WorkingDirectory=/store/shuvam/BMoral/Concept Maps/graph-ui
+WorkingDirectory=@REPO@/concept_maps/graph-ui
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 serve.py
 Restart=always

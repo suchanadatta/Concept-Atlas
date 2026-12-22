@@ -41,7 +41,7 @@ body.dark #btn-theme{border-color:#4A443A}
   <button id="btn-theme" title="Toggle dark mode">&#127769;</button>
 </div>
 <h1>Concept Atlas — Documentation</h1>
-<p style="color:var(--ink-soft)">A scholar's search system for 18th-century British moral philosophy: 129 scanned volumes plus 68 clean-text editions (197 indexed sources, 90,975 passages) · 202 concepts · 1,099 relations · 37 authors.</p>
+<p style="color:var(--ink-soft)">A scholar's search system for 18th-century British moral philosophy: 129 scanned volumes plus 68 clean-text editions (197 indexed sources, 90,975 passages) · 5,343 concepts · 28,140 typed relations · 37 authors. The concept map was read from the whole corpus by LLM readers over six review rounds; every concept, relation, claim and citation carries a verbatim quotation and the page or section it stands on (format: <code>bmoral-concept-atlas/2</code>).</p>
 
 <h2>1 · Searching</h2>
 <p>Start from the landing page (or the <kbd>/</kbd> search box in the header). Any query works — natural language included:</p>
@@ -64,7 +64,7 @@ body.dark #btn-theme{border-color:#4A443A}
 </ul>
 
 <h2>2 · The Concept Graph</h2>
-<p>Click <b>🌐 Explore concept graph</b> for the full 202-node map (2D or 3D).</p>
+<p>Click <b>🌐 Explore concept graph</b> for the full map of 5,343 concepts (2D or 3D); the view opens on the concepts used by more than one work, and <i>Single-work concepts</i> in the category list adds the rest.</p>
 <h3>Reading the edges</h3>
 <table>
 <tr><th>Relation</th><th>Line style</th></tr>
@@ -111,11 +111,11 @@ body.dark #btn-theme{border-color:#4A443A}
 <h2>6 · The two query graphs</h2>
 <p>The <b>Graph tab</b> opens a network for your query. It has three modes:</p>
 <table>
-<tr><th>Concept</th><td>The <b>curated</b> map: the concepts an editor recorded, the documents attesting them, and the relations between them (<i>supports</i>, <i>opposes</i>, …). Only shows ideas that are in the concept map.</td></tr>
+<tr><th>Concept</th><td>The <b>concept map</b>: the concepts the readers recorded, the documents attesting them, and the typed relations between them (<i>requires</i>, <i>opposes</i>, …), each with its quotations. Only shows ideas that are in the concept map.</td></tr>
 <tr><th>Semantic</th><td>Built from the <b>passage embeddings alone</b>. Nodes are the retrieved passages; edges are cosine similarity in four bands (near-identical wording → loosely related). Communities are found by weighted label propagation and named by their distinctive terms. This works for anything the corpus discusses, whether or not the concept map records it.</td></tr>
-<tr><th>Overlay</th><td>Both at once: the curated concepts drawn inside the passage network, each linked to the passages it actually lands on.</td></tr>
+<tr><th>Overlay</th><td>Both at once: the map's concepts drawn inside the passage network, each linked to the passages it actually lands on.</td></tr>
 </table>
-<p>An embedding can only say how close two passages sit; it cannot say one <i>supports</i> another. That is why the semantic graph's edge names describe closeness rather than argument, and why the curated relations only appear in Concept and Overlay mode.</p>
+<p>An embedding can only say how close two passages sit; it cannot say one <i>supports</i> another. That is why the semantic graph's edge names describe closeness rather than argument, and why the map's relations only appear in Concept and Overlay mode.</p>
 <p>Clicking any node — either graph, 2D or 3D — opens the reader at that page with the passage highlighted on the scan.</p>
 <p>The <b>by women / men / joint</b> chips filter whichever graph is on screen. A passage or document node
 names its book, so the registry answers it outright; a concept has no single book, so it survives if
@@ -126,18 +126,18 @@ thirds of a network should not look like one that removes nothing.</p>
 <h2>7 · Authors</h2>
 <p>The <b>Authors</b> button opens the registry: 37 creators with their sex and life dates, joined to every indexed source and to the concept map. It powers the <b>Written by</b> filter in the search rail, and shows what each group of writers spends its pages on — normalised by each group's own attestations, so it is not merely a restatement of who published more. Counts are shown because several are thin; treat them as suggestive.</p>
 <p>The same filter sits on the concept map itself, under <b>Written by</b> in the Explore panel. It asks
-which parts of the map each group of writers actually reaches: of 202 concepts, the women in this corpus
-attest 99, and 13 of those are attested by no male-authored book here. Choose one group and the panel
+which parts of the map each group of writers actually reaches: of 5,343 concepts, the women in this corpus
+attest 1,573, and 616 of those are attested by no male-authored book here (most of them single-work concepts). Choose one group and the panel
 says how many of its concepts are unique to it.</p>
 <p>Every filter joins on <b>book id</b>, not on the author's name. Names are not enough: the corpus holds
 two Burnets — Elizabeth, and Thomas writing with Locke — and Mary Astell appears both alone and in the
-joint correspondence with Norris, so a surname alone put 15 of the 202 books in the wrong group. The
+joint correspondence with Norris, so a surname alone put 15 books in the wrong group. The
 ambiguous <i>Selected Correspondence</i> was settled by finding its text in the Burnet-and-Locke
 edition.</p>
 
 <h2>8 · Ask the corpus</h2>
-<p>The <b>&#128172; Ask</b> button opens a chat panel that runs against a local model with a 550k-token
-window. Nothing is retrieved behind your back: it reads only what you attach.</p>
+<p>The <b>&#128172; Ask</b> button opens a chat panel that runs against a hosted model (DeepSeek V4.1 Flash,
+1M-token window) through an OpenAI-compatible endpoint; every quotation in an answer is checked against the text before you see it. Nothing is retrieved behind your back: it reads only what you attach.</p>
 <p><b>Add to context</b> takes six kinds of thing &#8212; a whole book, a page range of one, a concept
 (which brings its definition, aliases, every relation the map records and the verbatim quotes attesting
 it), an individual passage, a whole search (the full text of every hit, not a summary), or a free note.
@@ -209,12 +209,12 @@ single <code>.env</code> at the repo root, so nothing has to be edited in Python
 also point Ask and Debate at <b>your own</b> OpenAI-compatible endpoint from <i>Account settings</i>
 &#8212; your key, your model, your quota. The key is kept on this server against your account and is
 never shown again, only masked; leaving the field blank keeps the one already stored.</p>
-<p>Nothing is switched on until <b>Test it</b> has made a real request, because a stored key is not
-a working key. The test sends an actual completion with the parameters a real turn uses and reports
-what came back: the reply, the prompt and completion tokens, the finish reason, and &#8212;
-separately &#8212; whether the model will call a tool at all. That last one matters: an agent that
-cannot call tools produces answers with no citations, which you would otherwise discover much
-later. Failures are reported in the endpoint's own words, so a rejected key, a wrong model name and
+<p><b>Save</b> verifies the endpoint before switching it on, because a stored key is not
+a working key. It sends an actual completion with the parameters a real turn uses and reports
+what came back, including &#8212; separately &#8212; whether the model will call a tool at all. That last
+one matters: an agent that cannot call tools produces answers with no citations, which you would
+otherwise discover much later. A bad endpoint is refused and your previous model stays active.
+Failures are reported in the endpoint's own words, so a rejected key, a wrong model name and
 an unreachable host each say which they are.</p>
 <p><b>Replies are not cut off.</b> There is no cap on how long an answer may be unless the
 deployment sets one: the model stops when it is finished, or when the context runs out. A fixed
@@ -286,6 +286,29 @@ another cannot get in. That last section is where the ideas are actually argued 
 <li>Query vectors are cached, so switching ranking mode or opening the graph for a query you already ran costs nothing.</li>
 <li>The engine runs on CPU or GPU; switch it in <b>Settings</b> at the bottom of the page, which also reports index size, device and cache hit rate.</li>
 </ul>
+<h2>12 · Data and API (quick start)</h2>
+<p>Everything the site shows comes from one file, <code>atlas.json</code> (format <code>bmoral-concept-atlas/2</code>):
+<code>sources</code>, <code>works</code>, <code>authors</code>, <code>concepts</code> (with <code>attestations</code>: source, page or section, quotation),
+<code>relations</code> (type, per-work weights, consensus, endorsed / rejected by), <code>claims</code>, <code>citations</code>, <code>comments</code> and
+<code>coverage</code>. The same graph is exported as SKOS (concepts, typed relations, authors linked to Wikidata) and as W3C Web
+Annotations (one per quotation, with a text-quote selector and its page). Definitions, senses and debates are
+machine-written syntheses from the attestations; <i>aliases</i> are surface forms readers saw, not synonyms.</p>
+<table>
+<tr><th>Call</th><th>What it returns</th></tr>
+<tr><td><code>GET /data/atlas-graph.json</code></td><td>the map as nodes and edges (what the atlas draws)</td></tr>
+<tr><td><code>GET /data/atlas/c/&lt;concept_id&gt;.json</code></td><td>one concept: definition, senses, debate, attestations with quotations</td></tr>
+<tr><td><code>POST /book/api/concepts_proxy</code> <code>{"query":"felicity","top_k":3}</code></td><td>concepts nearest a query (here: <i>Happiness</i>)</td></tr>
+<tr><td><code>POST /book/api/semantic_proxy</code> <code>{"query":"…","top_k":20,"mode":"hybrid"}</code></td><td>passages: hybrid dense + lexical, each with book, page and box on the scan</td></tr>
+<tr><td><code>POST /book/api/bm25_proxy</code> <code>{"query":"…","top_k":40}</code></td><td>lexical passages only</td></tr>
+<tr><td><code>POST /book/api/compare_proxy</code> <code>{"items":["wisdom","prudence"]}</code></td><td>two or more ideas side by side, with shared passages</td></tr>
+<tr><td><code>POST /book/api/query_graph_proxy</code> <code>{"query":"…"}</code></td><td>a concept graph built for a query</td></tr>
+<tr><td><code>GET /book/api/gsearch?q=…&amp;limit=40</code></td><td>exact-phrase hits across every book</td></tr>
+<tr><td><code>GET /book/api/authors</code>, <code>/book/api/engine</code></td><td>author registry; index size and device</td></tr>
+</table>
+<pre><code>curl -s -X POST https://concept-atlas.shares.zrok.io/book/api/concepts_proxy \
+     -H 'Content-Type: application/json' -H 'skip_zrok_interstitial: 1' \
+     -d '{"query":"felicity","top_k":3}'</code></pre>
+
 <p style="margin-top:40px;color:var(--ink-faint)">Concept Atlas · British Moral Philosophy corpus · <a href="/">← back to the atlas</a></p>
 </div>
 <script>

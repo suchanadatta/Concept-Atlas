@@ -1,12 +1,14 @@
 # Concept Atlas — graph view UI
 
+> **How to install and run the app is in [docs/4-running.md](../../docs/4-running.md).** This file is the detailed
+> reference of its features and API, written mostly for the first, 202-concept map; numbers of concepts and
+> relations below are that map's. The app now shows the atlas (5,343 concepts) when its data is present.
+
 A scholar's search system over the **British Moral Philosophy corpus**:
 129 scanned volumes plus 68 clean-text editions (197 indexed sources,
 90,975 passages, 37 authors) mapped to 202 concepts and 1,099 relations,
-built from `Concept Maps/final/` (the double-audited merge) and searched
+built from `concept_maps/final/` (the double-audited merge) and searched
 with a Jasper embedding index.
-
-**Live on the intranet:** `http://10.20.113.88:8788`
 
 ## Features
 
@@ -34,7 +36,7 @@ with a Jasper embedding index.
 ## Run
 
 ```bash
-cd "Concept Maps/graph-ui"
+cd "concept_maps/graph-ui"
 ./start.sh            # serves on 0.0.0.0:8788 (pid in atlas.pid, log in atlas.log)
 ./start.sh 9000       # custom port
 ./stop.sh
@@ -155,7 +157,7 @@ POST /book/api/annotations?book=&page=     save annotations
   compression_ratio 0.3333). Deps tracked in repo-root `pyproject.toml` (uv).
 - **tools/build_jasper_index.py** — embeds all ~112k corpus paragraphs →
   `models/jasper_index/{embeddings.npy,meta.jsonl}`. Auto-armed:
-  `log/build_jasper_index_when_gpu_free.sh` polls GPU every 5 min; when your
+  `archive/ocr_run_scripts/build_jasper_index_when_gpu_free.sh` polls GPU every 5 min; when your
   training frees it (<5 GB), it builds the index on cuda (batch 128, ~minutes)
   and then auto-starts the semantic server.
 - **tools/jasper_search_server.py** (:8790) — `POST /semantic {query,top_k}` →
@@ -350,7 +352,7 @@ POST /book/api/annotations?book=&page=     save annotations
 ## v18 — semantic that works from ANY machine (root-cause fix)
 - **Bug**: the browser fetched `http://127.0.0.1:8790/semantic` directly.
   That loopback resolves on the *server host only* — every intranet client
-  (10.20.113.88) got connection-refused and silently fell back to keyword,
+  (<host>) got connection-refused and silently fell back to keyword,
   reporting "semantic not working". Undetectable from server-side tests.
 - **Fix**: new same-origin proxy `POST /book/api/semantic_proxy` on :8788
   forwards to the Jasper server; UI uses the proxy. Verified: "greed and
@@ -568,5 +570,5 @@ screens stack the pane under the scan, cap it at 34%, start it closed and make
 the reader opaque. The chat panel stacks its three columns, and the picker
 fits the viewport.
 
-Run the chat service with `log/start_chat.sh` (or
+Run the chat service with `scripts/start.sh` (or
 `python tools/atlas_chat_server.py --port 8793`).

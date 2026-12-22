@@ -11,9 +11,16 @@
   let hovered = null, nodeDrag = null;
   let view = "2d";
   let g3d = null;
-  let data = null;        // /query_graph response  (concept-driven)
+  let data = null;        // /query_graph response   (concepts matched directly)
+  let mapData = null;     // /concept_graph response (documents first, gated)
   let semData = null;     // /semantic_graph response (embedding-driven)
-  let graphMode = "concept";   // concept | semantic | overlay
+  /* docmap is the default because it is the only mode that cannot invent a map:
+     it draws the concepts that the passages this query *actually matched* also
+     attest, and returns nothing with a stated reason when the corpus does not
+     cover the query. `concept` matches concepts to the query directly by
+     embedding, which answers a different question — nearest recorded ideas —
+     and is kept as an explicit, separately-labelled choice. */
+  let graphMode = "docmap";    // docmap | concept | semantic | overlay
   let writersOn = new Set();   // empty = every group
   let lastQuery = "";
 
@@ -56,7 +63,7 @@
     };
     $("dyngraph-2d").onclick = () => setView("2d");
     $("dyngraph-3d").onclick = () => setView("3d");
-    ["concept", "semantic", "overlay"].forEach(m => {
+    ["docmap", "concept", "semantic", "overlay"].forEach(m => {
       const b = $("dyngraph-mode-" + m);
       if (b) b.onclick = () => setGraphMode(m);
     });
@@ -66,6 +73,7 @@
     });
   }
 
+  const needsDocMap = () => graphMode === "docmap";
   const needsConcept = () => graphMode === "concept" || graphMode === "overlay";
   const needsSemantic = () => graphMode === "semantic" || graphMode === "overlay";
 
@@ -73,6 +81,17 @@
     const r = await fetch("/book/api/query_graph_proxy", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, n_concepts: 10, n_docs: 18 }),
+      signal: AbortSignal.timeout(120000),
+    });
+    return r.json();
+  }
+  /* Documents first. The backend refuses a query with no footing in the corpus
+     and returns the reason instead of a graph, so the empty case is rendered
+     as an explanation rather than as an empty canvas. */
+  async function fetchDocMap(query) {
+    const r = await fetch("/book/api/concept_graph_proxy", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, n_docs: 24, n_concepts: 12 }),
       signal: AbortSignal.timeout(120000),
     });
     return r.json();
@@ -98,14 +117,17 @@
     document.body.classList.add("split-graph");
     $("gres").style.right = "54%";
     $("dyngraph-title").textContent = `“${query.slice(0, 40)}”`;
-    if (query !== lastQuery) { data = null; semData = null; lastQuery = query; }
+    if (query !== lastQuery) { data = null; mapData = null; semData = null; lastQuery = query; }
     loadingScreen(graphMode === "semantic"
       ? "Building the passage network from the embeddings…"
       : graphMode === "overlay"
       ? "Building both graphs…"
+      : needsDocMap()
+      ? "Finding the documents for this query, then the concepts they attest…"
       : "Building concept–book graph…");
     try {
       const jobs = [];
+      if (needsDocMap() && !mapData) jobs.push(fetchDocMap(query).then(d => { mapData = d; }));
       if (needsConcept() && !data) jobs.push(fetchConcept(query).then(d => { data = d; }));
       if (needsSemantic() && !semData) jobs.push(fetchSemantic(query).then(d => { semData = d; }));
       await Promise.all(jobs);
@@ -118,6 +140,36 @@
       return;
     }
     if (seq !== openSeq) return;   // a newer open superseded this one
+    // A refused query is a result, not a failure: say why here, rather than
+    // drawing an empty canvas the reader has to interpret.
+    if (needsDocMap() && mapData && mapData.gate === "refused") {
+      // Drop the previous graph before painting: nodes/links are module state,
+      // and leaving them would print the last query's node count in the hint
+      // above a refusal panel, and keep the relax loop running against a canvas
+      // that is no longer in the document.
+      nodes = []; links = []; sim = null;
+      running = false;
+      canvas = null; ctx = null;
+      const ev = mapData.evidence || {};
+      const bits = [];
+      if (ev.known_terms && ev.known_terms.length) bits.push(`the corpus knows: ${ev.known_terms.join(", ")}`);
+      if (ev.unknown_terms && ev.unknown_terms.length) bits.push(`not in the corpus: ${ev.unknown_terms.join(", ")}`);
+      if (ev.top_score != null) bits.push(`best passage scores ${Number(ev.top_score).toFixed(2)}`);
+      $("dyngraph-stage").innerHTML = `<div class="dg-refuse">
+        <div class="dg-refuse-h">No concept map for this query</div>
+        <p>${esc(mapData.reason || "this query has no footing in the corpus")}</p>
+        ${bits.length ? `<p class="dg-refuse-ev">${esc(bits.join("  ·  "))}</p>` : ""}
+        <p class="dg-refuse-f">The concept map is reachable only <em>through</em> the documents: a concept
+          is drawn when a passage that matched your query also attests it. Nothing matched, so there is
+          nothing honest to draw.</p>
+        <button id="dg-refuse-sem" class="mini">show the nearest passages instead &#8594;</button>
+      </div>`;
+      const b = $("dg-refuse-sem");
+      if (b) b.onclick = () => setGraphMode("semantic");
+      paintModeButtons();
+      paintHint();
+      return;
+    }
     paintModeButtons();
     // clear the loading screen BEFORE creating the canvas
     $("dyngraph-stage").innerHTML = "";
@@ -130,7 +182,7 @@
   }
 
   function paintModeButtons() {
-    ["concept", "semantic", "overlay"].forEach(m => {
+    ["docmap", "concept", "semantic", "overlay"].forEach(m => {
       const b = $("dyngraph-mode-" + m);
       if (b) b.classList.toggle("active", graphMode === m);
     });
@@ -144,8 +196,10 @@
   function paintHint() {
     const hint = $("dyngraph-hint");
     if (!hint) return;
-    const what = graphMode === "concept"
-      ? "curated concepts & the documents that attest them"
+    const what = graphMode === "docmap"
+      ? "documents first, then the concepts those documents attest"
+      : graphMode === "concept"
+      ? "concepts matched to the query directly, then nearby documents"
       : graphMode === "semantic"
       ? "passages linked by embedding similarity — no concept map involved"
       : "curated concepts over the passage network";
@@ -153,6 +207,13 @@
     hint.textContent = n
       ? `${what} — ${n} nodes, ${e} links${writersOn.size ? " (filtered)" : ""}`
       : what;
+    // A graph the corpus cannot really support must not read as a confident
+    // one. "unattested" is the interesting case: the query is this corpus's
+    // subject, and yet none of its books uses the words — usually because the
+    // idea is later than the collection.
+    if (needsDocMap() && mapData && mapData.gate === "unattested") {
+      hint.textContent += "  ·  our subject, but not in these books — showing the nearest thing they discuss";
+    }
     hint.dataset.nodes = String(n);
     hint.dataset.links = String(e);
     hint.dataset.filtered = writersOn.size ? [...writersOn].sort().join(",") : "";
@@ -234,6 +295,7 @@
   function build() {
     nodes = []; links = [];
     if (needsSemantic() && semData && semData.nodes) buildSemantic();
+    if (needsDocMap() && mapData) buildConcept();
     if (needsConcept() && data) buildConcept();
     if (graphMode === "overlay") linkOverlay();
     applyWriterFilter();
@@ -251,6 +313,7 @@
     const savedN = nodes, savedL = links;
     nodes = []; links = [];
     if (needsSemantic() && semData && semData.nodes) buildSemantic();
+    if (needsDocMap() && mapData) buildConcept();
     if (needsConcept() && data) buildConcept();
     for (const n of nodes) {
       const gs = nodeGroups(n);
@@ -337,6 +400,11 @@
 
   /* ————— concept graph (curated map) ————— */
   function buildConcept() {
+    // The doc-gated map and the directly-matched one return the same shape, so
+    // one renderer serves both — only the provenance of the concept list
+    // differs, and that is what the mode label and the hint say.
+    const cd = (graphMode === "docmap" ? mapData : data);
+    if (!cd) return;
     const cx = W / 2, cy = H / 2 - 14;
     const minR = Math.min(W, H);
     const overlay = graphMode === "overlay";
@@ -347,12 +415,12 @@
     const rBridge = minR * (overlay ? 0.25 : 0.44);
     const rDoc = minR * 0.46;
     // query node
-    nodes.push({ id: "__q", label: "“" + (data.query.length > 30 ? data.query.slice(0, 30) + "…" : data.query) + "”",
+    nodes.push({ id: "__q", label: "“" + (cd.query.length > 30 ? cd.query.slice(0, 30) + "…" : cd.query) + "”",
                  color: "#8A3B32", r: rQuery, x: cx, y: cy, hx: cx, hy: cy, vx: 0, vy: 0, kind: "query" });
     // concept nodes: direct matches on the inner ring, bridges just outside
     const cById = {};
-    const directs = (data.concepts || []).filter(c => c.match !== "bridge");
-    const bridges = (data.concepts || []).filter(c => c.match === "bridge");
+    const directs = (cd.concepts || []).filter(c => c.match !== "bridge");
+    const bridges = (cd.concepts || []).filter(c => c.match === "bridge");
     const placeRing = (arr, radius, offset, byIdMap) => {
       arr.forEach((c, i) => {
         const ang = (i / Math.max(1, arr.length)) * 6.2832 + offset;
@@ -370,14 +438,14 @@
     placeRing(directs, rConcept, -Math.PI / 2, cById);
     placeRing(bridges, rBridge, -Math.PI / 2 + 0.35, cById);
     // concept↔concept edges (map relations)
-    (data.c2c || []).forEach(e => {
+    (cd.c2c || []).forEach(e => {
       const s = cById[e.s], t = cById[e.t];
       if (s && t) links.push({ s: s.id, t: t.id, r: e.r, w: e.w });
     });
     // doc nodes on the outer ring — omitted in overlay, where the semantic
     // layer already shows every passage and these would duplicate them
-    (overlay ? [] : data.docs || []).forEach((d, i) => {
-      const ang = (i / Math.max(1, data.docs.length)) * 6.2832 + 0.12;
+    (overlay ? [] : cd.docs || []).forEach((d, i) => {
+      const ang = (i / Math.max(1, cd.docs.length)) * 6.2832 + 0.12;
       const hx = cx + Math.cos(ang) * rDoc, hy = cy + Math.sin(ang) * rDoc;
       const n = { id: "d" + i, label: shortBook(d.book_id) + (d.page != null ? ` p.${d.page}` : ""),
                  color: "#4E79A7", r: 5 + 5 * Math.min(1, d.score * 1.2),
@@ -387,13 +455,13 @@
       links.push({ s: "__q", t: n.id, r: "to_doc", w: 0.2 + 0.4 * d.score });
     });
     // concept→doc edges
-    (data.c2d || []).forEach(e => {
+    (cd.c2d || []).forEach(e => {
       const c = cById[e.concept];
       const d = nodes.find(n => n.kind === "doc" && n.book === e.book);
       if (c && d) links.push({ s: c.id, t: d.id, r: "to_doc", w: e.w * 0.7 });
     });
     // doc↔doc same-book edges
-    (data.d2d || []).forEach(e => {
+    (cd.d2d || []).forEach(e => {
       const a = nodes.find(n => n.id === "d" + e.a), b = nodes.find(n => n.id === "d" + e.b);
       if (a && b) links.push({ s: a.id, t: b.id, r: "same_book", w: e.w });
     });

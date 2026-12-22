@@ -59,7 +59,34 @@ const REL_STYLE = {
   opposes:        { color: "#A03A31", dash: [],        wmul: 1.5,  desc: "opposes" },
   contrasts_with: { color: "#C0663A", dash: [6,3],     wmul: 1.1,  desc: "contrasts with" },
 };
-function relStyle(rel) { return REL_STYLE[rel] || { color: "#8B8375", dash: [], wmul: 1.0, desc: rel || "related" }; }
+/* The rebuilt map (atlas-graph/2) types its relations with 21 verbs of its own
+   (tools/kg2/ATLAS_FORMAT.md). They join v1's ten: supportive links in greens and
+   blues, opposing ones in reds, structural ones (kinds, parts, definitions) in
+   purples and greys, each with its own dash so the legend reads without colour. */
+Object.assign(REL_STYLE, {
+  causes:          { color: "#3E6B52", dash: [],          wmul: 1.2,  desc: "causes" },
+  enables:         { color: "#5B8C5A", dash: [6,3],       wmul: 1.0,  desc: "enables" },
+  grounds:         { color: "#7A7A3A", dash: [],          wmul: 1.1,  desc: "grounds" },
+  motivates:       { color: "#B0813A", dash: [2,3],       wmul: 1.0,  desc: "motivates" },
+  perfects:        { color: "#2F5D3A", dash: [10,3,2,3],  wmul: 1.0,  desc: "perfects" },
+  aims_at:         { color: "#4E6BA7", dash: [10,4],      wmul: 1.0,  desc: "aims at" },
+  regulates:       { color: "#6A9AC7", dash: [],          wmul: 0.95, desc: "regulates" },
+  compatible_with: { color: "#8FA77A", dash: [2,4],       wmul: 0.9,  desc: "compatible with" },
+  prevents:        { color: "#B5523B", dash: [4,3],       wmul: 1.2,  desc: "prevents" },
+  corrupts:        { color: "#8E2F4F", dash: [],          wmul: 1.3,  desc: "corrupts" },
+  is_a:            { color: "#7B68B5", dash: [],          wmul: 1.0,  desc: "is a" },
+  part_of:         { color: "#9C88C9", dash: [8,3],       wmul: 1.0,  desc: "part of" },
+  defined_as:      { color: "#5E5AA8", dash: [1,3],       wmul: 1.0,  desc: "defined as" },
+  reduces_to:      { color: "#6B6353", dash: [12,4,2,4],  wmul: 1.0,  desc: "reduces to" },
+  derived_from:    { color: "#4E79A7", dash: [10,4],      wmul: 1.0,  desc: "derived from" },
+  analogous_to:    { color: "#9C9484", dash: [3,5],       wmul: 0.85, desc: "analogous to" },
+  expresses:       { color: "#A47AA8", dash: [5,3],       wmul: 0.9,  desc: "expresses" },
+});
+for (const r of ["causes","enables","grounds","motivates","perfects","aims_at","regulates","compatible_with"]) POS_REL.add(r);
+for (const r of ["prevents","corrupts"]) NEG_REL.add(r);
+REL_ORDER.push("causes","enables","grounds","motivates","perfects","aims_at","regulates","compatible_with",
+  "prevents","corrupts","is_a","part_of","defined_as","reduces_to","derived_from","analogous_to","expresses");
+function relStyle(rel) { return REL_STYLE[rel] || { color: "#8B8375", dash: [], wmul: 1.0, desc: (rel || "related").replace(/_/g, " ") }; }
 
 const canvas = document.getElementById("graph");
 const ctx = canvas.getContext("2d");
@@ -72,11 +99,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function nodeRadius(n) {
+  // in the rebuilt map nearly every drawn concept has dozens of links, so degree
+  // no longer separates them: size follows how much the period discusses it
+  if (S.atlas) return 3 + n.importance * 10;
   return 4 + n.importance * 9 + Math.min(n.degree, 25) * 0.22;
 }
 function polarity(rel) { return POS_REL.has(rel) ? "pos" : NEG_REL.has(rel) ? "neg" : "neu"; }
 
 function isVisible(n) {
+  // a concept opened from search or a panel stays drawn whatever the filters say
+  if (S.pinned && S.pinned.has(n.id)) return true;
   if (!S.catsOn.has(n.top) || n.importance < S.minImp) return false;
   if (S.writersOn.size) {
     const g = S.conceptWriters.get(n.id);
@@ -96,6 +128,13 @@ function isVisible(n) {
    this corpus, 13 of which no male-authored book here touches. Computed once,
    after the registry has loaded. */
 async function buildConceptWriters() {
+  // the rebuilt map records each concept's writer groups itself
+  if (S.atlas) {
+    S.conceptWriters = new Map(S.nodes.filter(n => n.groups && n.groups.length).map(n => [n.id, new Set(n.groups)]));
+    if (window.Authors) { try { await Authors.load(); } catch (e) { /* labels fall back to group names */ } }
+    renderWriterFilter();
+    return;
+  }
   if (!window.Authors) return;
   await Authors.load();
   const ev = (S.data && S.data.evidence) || {};
@@ -161,6 +200,30 @@ function renderWriterFilter() {
     }
   }
 }
+/* The relations drawn among a set of concepts. With thousands of relations a
+   single strength cut either leaves a hairball or strands most concepts, so the
+   rebuilt map keeps each drawn concept's strongest few links (S.linksPer; 0 =
+   all) — every concept stays attached and the hubs stop swallowing the view. */
+function visibleEdges(idset) {
+  const cand = S.edges.filter(e => e.w >= S.minStr && idset.has(e.s) && idset.has(e.t));
+  const k = S.atlas ? (S.linksPer ?? 3) : 0;
+  if (!k) return cand;
+  const per = new Map();
+  for (const e of cand) {
+    for (const id of [e.s, e.t]) {
+      if (!per.has(id)) per.set(id, []);
+      per.get(id).push(e);
+    }
+  }
+  const keep = new Set();
+  for (const list of per.values()) {
+    list.sort((a, b) => b.w - a.w);
+    for (let i = 0; i < Math.min(k, list.length); i++) keep.add(list[i]);
+  }
+  // the selected concept shows all its links
+  if (S.selected) for (const e of cand) if (e.s === S.selected.id || e.t === S.selected.id) keep.add(e);
+  return cand.filter(e => keep.has(e));
+}
 function edgeVisible(e) {
   const a = S.byId.get(e.s), b = S.byId.get(e.t);
   return a && b && isVisible(a) && isVisible(b) && e.w >= S.minStr;
@@ -173,11 +236,20 @@ function neighborsOf(n) {
 }
 
 /* ————————— data load ————————— */
+/* The rebuilt concept map (data/atlas-graph.json, from prepare_atlas.py) when it
+   has been built; the v1 map (data/graph-data.json) otherwise. */
+async function loadGraphData() {
+  for (const url of ["data/atlas-graph.json", "data/graph-data.json"]) {
+    const res = await fetch(url);
+    if (res.ok) return res.json();
+    if (res.status !== 404) throw new Error(`${url}: HTTP ${res.status}`);
+  }
+  throw new Error("no map data: run prepare_atlas.py");
+}
 async function init() {
   try {
-    const res = await fetch("data/graph-data.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    S.data = await res.json();
+    S.data = await loadGraphData();
+    S.atlas = String((S.data.meta || {}).format || "").startsWith("atlas-graph/");
   } catch (err) {
     $("status-text").textContent = "Failed to load data: " + err.message;
     return;
@@ -208,6 +280,9 @@ async function init() {
   ranked.forEach((n, i) => n._labelRank = i);
 
   for (const c of d.categories) S.catsOn.add(c.name);
+  // a map of thousands of concepts opens on its most discussed ones; the
+  // importance slider and the category list bring in the rest
+  for (const c of (d.meta && d.meta.default_off) || []) S.catsOn.delete(c);
 
   // slider ranges follow the observed data ranges (importance 0.73–0.96, strength 0.55–0.97)
   S.impMin = Math.min(...d.nodes.map(n => n.importance));
@@ -221,7 +296,15 @@ async function init() {
   // than holding up the first frame of the graph
   buildConceptWriters();
   $("imp-val").textContent = "≥ " + (S.impMin - 0.001).toFixed(2);
+  if (d.meta && d.meta.default_min_importance != null && S.impMax > S.impMin) {
+    const f = clamp((d.meta.default_min_importance - S.impMin) / (S.impMax - S.impMin), 0, 1);
+    $("imp-slider").value = Math.round(f * 100);
+    S.minImp = S.impMin + (Math.round(f * 100) / 100) * (S.impMax - S.impMin) - 0.001;
+    $("imp-val").textContent = "≥ " + S.minImp.toFixed(2);
+    syncCatList();
+  }
   $("str-val").textContent = "≥ " + (S.strMin - 0.001).toFixed(2);
+  if (S.atlas && d.meta.sources) { const sb = $("stat-books"); if (sb) sb.textContent = d.meta.sources; }
   resize();
   rebuildSim(1.0);
   bindEvents();
@@ -233,7 +316,7 @@ async function init() {
 function rebuildSim(alpha) {
   const vis = S.nodes.filter(isVisible);
   const idset = new Set(vis.map(n => n.id));
-  const evis = S.edges.filter(e => e.w >= S.minStr && idset.has(e.s) && idset.has(e.t));
+  const evis = visibleEdges(idset);
 
   S.simNodes = vis;
   S.simEdges = evis.map(e => ({ source: S.byId.get(e.s), target: S.byId.get(e.t), r: e.r, w: e.w }));
@@ -246,7 +329,7 @@ function rebuildSim(alpha) {
       .distance(l => (68 + (1 - l.w) * 68) * spread)
       .strength(l => clamp(0.2 + l.w * 0.55, 0, 0.85)))
     .force("charge", d3.forceManyBody().strength(n => (-150 - n.importance * 220) * spread))
-    .force("collide", d3.forceCollide().radius(n => nodeRadius(n) + 9 * spread).iterations(2))
+    .force("collide", d3.forceCollide().radius(n => nodeRadius(n) + (S.atlas ? 16 : 9) * spread).iterations(2))
     .velocityDecay(0.4)
     .alpha(alpha)
     .on("tick", () => { S.dirty = true; });
@@ -607,8 +690,7 @@ function rebuild3DData() {
   const eg = egoSet();
   const vis = S.nodes.filter(n => isVisible(n) && (!eg || eg.has(n.id)));
   const idset = new Set(vis.map(n => n.id));
-  const links = S.edges
-    .filter(e => e.w >= S.minStr && idset.has(e.s) && idset.has(e.t))
+  const links = visibleEdges(idset)
     .map(e => ({ source: e.s, target: e.t, r: e.r, w: e.w }));
   // carry positions across rebuilds; give new nodes a random z
   const prev = new Map(S.g3dNodes.map(n => [n.id, n]));
@@ -884,7 +966,7 @@ function bindEvents() {
       canvas.classList.toggle("pointing", !!n);
       if (n) {
         tooltip.classList.remove("hidden");
-        tooltip.innerHTML = `<b>${esc(n.label)}</b><div class="t-cat">${esc(n.top)}${n.sub ? " › " + esc(n.sub) : ""} · importance ${n.importance.toFixed(2)}</div>${n.definition ? `<div class="t-def">${esc(n.definition)}</div>` : ""}`;
+        tooltip.innerHTML = `<b>${esc(n.label)}</b><div class="t-cat">${esc(n.top)}${n.sub ? " › " + esc(n.sub) : ""} · importance ${n.importance.toFixed(2)}${S.atlas && n.books ? ` · ${n.books} work${n.books > 1 ? "s" : ""}` : ""}</div>${n.definition ? `<div class="t-def">${esc(n.definition)}</div>` : ""}`;
       } else {
         tooltip.classList.add("hidden");
       }
@@ -991,6 +1073,7 @@ function bindEvents() {
   $("cats-all").onclick = () => setAllCats(true);
   $("cats-none").onclick = () => setAllCats(false);
   $("imp-slider").oninput = (ev) => {
+    if (S.pinned) S.pinned.clear();
     const f = ev.target.value / 100;
     S.minImp = S.impMin + f * (S.impMax - S.impMin) - 0.001;
     $("imp-val").textContent = "≥ " + S.minImp.toFixed(2);
@@ -1008,6 +1091,11 @@ function bindEvents() {
     else { applyClusterForces(S.sim); S.sim.alpha(0.5).restart(); }
   };
   $("sel-labels").onchange = (ev) => { S.labels = ev.target.value; S.dirty = true; };
+  const selLinks = $("sel-links");
+  if (selLinks) {
+    if (!S.atlas) selLinks.closest("label").classList.add("hidden");
+    selLinks.onchange = (ev) => { S.linksPer = +ev.target.value; applyFilters(0.4); };
+  }
   $("sel-ego").onchange = (ev) => {
     S.egoDepth = parseInt(ev.target.value, 10) || 0;
     if (S.mode === "3d") rebuild3DData();
@@ -1198,6 +1286,12 @@ function renderSuggestions(raw) {
 }
 
 function ensureVisible(n) {
+  // with thousands of concepts, revealing one must not lift every filter:
+  // the rebuilt map pins the concept instead
+  if (S.atlas) {
+    if (!isVisible(n)) { (S.pinned || (S.pinned = new Set())).add(n.id); applyFilters(0.35); }
+    return;
+  }
   let changed = false;
   if (!S.catsOn.has(n.top)) { S.catsOn.add(n.top); changed = true; }
   if (n.importance < S.minImp) {
@@ -1231,6 +1325,7 @@ function selectEdge(e) {
   S.selected = null;
   S.selectedEdge = e;
   S.dirty = true;
+  if (S.atlas && typeof renderAtlasEdge === "function") return renderAtlasEdge(e);
   // sim edges carry .source/.target (node objects); raw/filtered edges carry .s/.t (ids)
   const sid = e.source?.id ?? e.s?.id ?? e.source ?? e.s;
   const tid = e.target?.id ?? e.t?.id ?? e.target ?? e.t;
@@ -1304,7 +1399,10 @@ window.focusConcept = function (idOrLabel) {
   if (!n) return false;
   if (window.Nav) Nav.go("map");
   // a concept hidden by the category or writer filters cannot be selected
-  if (!isVisible(n)) {
+  if (S.atlas && !isVisible(n)) {
+    (S.pinned || (S.pinned = new Set())).add(n.id);
+    applyFilters(0.3);
+  } else if (!isVisible(n)) {
     S.catsOn.add(n.top);
     S.minImp = Math.min(S.minImp, n.importance);
     S.writersOn.clear();
@@ -1397,6 +1495,7 @@ function focusNode(n) {
 
 /* ————————— detail panel ————————— */
 function renderNodeDetail(n) {
+  if (S.atlas && typeof renderAtlasDetail === "function") return renderAtlasDetail(n);
   const evList = (S.data.evidence[n.id] || []);
   if (typeof setReaderHighlights === "function") setReaderHighlights(n.id);
   const relMap = new Map(); // relation -> [{target, w}]
@@ -1519,13 +1618,22 @@ function renderQueryList() {
   const list = $("query-list");
   const qs = S.data.queries.filter(q =>
     !qf || q.id.toLowerCase().includes(qf) || q.text.toLowerCase().includes(qf));
-  list.innerHTML = qs.map(q => `
+  list.innerHTML = qs.map(q => {
+    const p = q.perspectives || {};
+    const tally = ["women", "men", "joint", "unattributed"]
+      .map(g => ({ g, n: (p[g] || {}).rows || 0 }))
+      .filter(x => x.n)
+      .map(x => `<span class="qtally" data-g="${x.g}" title="${QLABEL[x.g]}: ${x.n} attestations">${QSHORT[x.g]} ${x.n}</span>`)
+      .join("");
+    return `
     <div class="query-item ${S.query?.id === q.id ? "active" : ""}" data-qid="${esc(q.id)}">
       <div class="qid">${esc(q.id)}</div>
       <div class="qtext">${esc(q.text)}</div>
+      <div class="qtally-row">${tally}</div>
       <button class="q-run" data-run="${esc(q.text)}"
         title="Run this as a corpus search">search the corpus &rarr;</button>
-    </div>`).join("") || `<p class="hint">No queries match.</p>`;
+    </div>`;
+  }).join("") || `<p class="hint">No queries match.</p>`;
   list.querySelectorAll(".query-item").forEach(el => {
     el.onclick = () => activateQuery(el.dataset.qid);
   });
@@ -1538,18 +1646,86 @@ function renderQueryList() {
     };
   });
 }
+/* The four writer groups plus the whole-collection view. Kept identical to
+   Authors.GROUP so a query perspective and the map's Written-by filter mean the
+   same thing. */
+const QORDER = ["all", "women", "men", "joint", "unattributed"];
+const QLABEL = {
+  all: "whole collection", women: "women", men: "men",
+  joint: "joint", unattributed: "unattributed",
+};
+const QSHORT = { women: "♀", men: "♂", joint: "⚥", unattributed: "?" };
+function qcolor(g) {
+  return (window.Authors && Authors.GROUP[g]) ? Authors.GROUP[g].color : "#948B7B";
+}
+function qpersp(q, g) {
+  return (q.perspectives && q.perspectives[g]) || { rows: 0, books: 0, concepts: [] };
+}
+/* Open one of a query's supporting passages in the reader, with the cited
+   region marked — the same jump a search result or a concept's evidence makes. */
+function openQueryPassage(s) {
+  if (!s || !s.book_id) return;
+  const label = window.Cite ? (Cite.parse(s.book_id).cite || s.book_id) : s.book_id;
+  const box = s.bbox_pts
+    ? [{ book_id: s.book_id, page: s.page, bbox_pts: s.bbox_pts, text: s.text }]
+    : [];
+  if (s.page == null) {
+    if (typeof openTxtMode === "function") openTxtMode(s.book_id);
+    return;
+  }
+  if (typeof openReader !== "function") return;
+  openReader(s.book_id, {
+    page: s.page,
+    highlight: s.bbox_pts ? { page: s.page, bbox_pts: s.bbox_pts } : null,
+    highlights: box,
+  });
+}
+/* Switching perspective re-ranks the concepts by what that group actually
+   attests and re-highlights the map accordingly — so the women's reading of a
+   query is a different result list, not the same list with a filter painted on. */
+function setQueryPersp(g) {
+  if (!S.query || !QORDER.includes(g)) return;
+  S.query.persp = g;
+  const q = S.data.queries.find(x => x.id === S.query.id);
+  if (!q) return;
+  const ranked = (g === "all" ? q.concepts : qpersp(q, g).concepts) || [];
+  const top = ranked.slice(0, 10)
+    .map((c, i) => ({ node: S.byId.get(c.id), rel: c.rel, n: c.n, books: c.books, rank: i + 1 }))
+    .filter(x => x.node);
+  S.query.top = top;
+  S.query.topIds = new Set(top.map(x => x.node.id));
+  S.selected = null;
+  detail.classList.add("hidden");
+  const banner = $("query-banner");
+  banner.textContent = `query: ${q.id} — ${QLABEL[g]} · top ${top.length} highlighted · click to clear`;
+  banner.classList.remove("hidden");
+  renderQueryList();
+  renderQueryDetail();
+  S.dirty = true;
+  update3DColors();
+  if (S.mode === "3d") {
+    setTimeout(() => S.g3d && S.g3d.zoomToFit(700, 60, n => S.query.topIds.has(n.id)), 60);
+  } else {
+    setTimeout(() => fitView(top.map(x => x.node)), 50);
+  }
+}
 function activateQuery(qid) {
   const q = S.data.queries.find(x => x.id === qid);
   if (!q) return;
-  const top = q.concepts.slice(0, 10)
-    .map((c, i) => ({ node: S.byId.get(c.id), rel: c.rel, rank: i + 1 }))
+  // A query is scored over the whole collection, and that is the default view;
+  // the per-group perspectives are reached from the panel. Opening a different
+  // query starts back at the aggregate rather than inheriting the last one's.
+  const persp = "all";
+  const ranked = (persp === "all" ? q.concepts : qpersp(q, persp).concepts) || [];
+  const top = ranked.slice(0, 10)
+    .map((c, i) => ({ node: S.byId.get(c.id), rel: c.rel, n: c.n, books: c.books, rank: i + 1 }))
     .filter(x => x.node);
-  S.query = { id: q.id, text: q.text, top, topIds: new Set(top.map(x => x.node.id)) };
+  S.query = { id: q.id, text: q.text, persp, top, topIds: new Set(top.map(x => x.node.id)) };
   S.selected = null;
   detail.classList.add("hidden");
   $("btn-clear-query").classList.remove("hidden");
   const banner = $("query-banner");
-  banner.textContent = `query: ${q.id} — top ${top.length} highlighted · click to clear`;
+  banner.textContent = `query: ${q.id} — ${QLABEL[persp]} · top ${top.length} highlighted · click to clear`;
   banner.classList.remove("hidden");
   renderQueryList();
   renderQueryDetail();
@@ -1574,22 +1750,79 @@ function clearQuery() {
 }
 function renderQueryDetail() {
   const q = S.query;
+  const full = S.data.queries.find(x => x.id === q.id) || {};
+  const g = q.persp || "all";
+  const p = qpersp(full, g);
+  const allp = qpersp(full, "all");
+  const samples = ((full.samples || {})[g]) || [];
+  // Counts on the tabs, so the split is legible before anything is clicked.
+  const tabs = QORDER.map(k => {
+    const kp = qpersp(full, k);
+    const on = k === g;
+    return `<button class="qtab${on ? " on" : ""}" data-g="${k}"
+      style="${on ? `background:${k === "all" ? "var(--ink)" : qcolor(k)};border-color:${k === "all" ? "var(--ink)" : qcolor(k)}` : ""}"
+      title="${QLABEL[k]}: ${kp.rows} attestations across ${kp.books} books">
+      ${k === "all" ? "all" : `<i class="qdot" style="background:${qcolor(k)}"></i>${QSHORT[k]} ${QLABEL[k]}`}
+      <b>${kp.rows}</b></button>`;
+  }).join("");
+
+  const rows = (p.concepts || []).slice(0, 14).map((c, i) => {
+    const n = S.byId.get(c.id);
+    return `<div class="qrank" data-id="${esc(c.id)}">
+      <span class="rank">${i + 1}</span>
+      <span class="rl">${esc(n ? n.label : c.id)}</span>
+      <span class="rr">${c.n != null ? `${c.n} att · ${c.books} bk` : ""} · rel ${c.rel.toFixed(2)}</span>
+    </div>`;
+  }).join("") || `<p class="hint">No concepts are attested by ${QLABEL[g]} for this query.</p>`;
+
+  const sampleRows = samples.map((s, i) => {
+    const c = window.Cite ? Cite.parse(s.book_id) : { cite: s.book_id };
+    return `<div class="evidence-item qpass" data-i="${i}" role="button" tabindex="0">
+      <div class="qpass-head">
+        <i class="qdot" style="background:${qcolor(s.group)}"></i>
+        <span class="qpass-con">${esc(s.concept)}</span>
+        <span class="qpass-loc">${s.page == null ? "text ed." : `p. ${s.page}`}</span>
+      </div>
+      <div class="q">${esc(s.text)}</div>
+      <div class="cite"><b>${esc(c.cite || s.book_id)}</b></div>
+      <div class="ev-actions">
+        <button class="ev-open" data-i="${i}" title="Open this passage in the reader">📖 Open in the reader</button>
+      </div>
+    </div>`;
+  }).join("") || `<p class="hint">No sampled passages survive for ${QLABEL[g]} here.</p>`;
+
   detail.innerHTML = `
     <button class="close" title="Close (Esc)">×</button>
     <div class="crumb"><b>query</b> · ${esc(q.id)}</div>
     <h2 style="font-size:20px">${esc(q.id.replace(/-/g, " "))}</h2>
     <p class="qtext-full">“${esc(q.text)}”</p>
+
     <div class="d-sec">
-      <h4>Top-ranked concepts</h4>
-      ${q.top.map(x => `
-        <div class="qrank" data-id="${esc(x.node.id)}">
-          <span class="rank">${x.rank}</span>
-          <span class="rl">${esc(x.node.label)}</span>
-          <span class="rr">rel ${x.rel.toFixed(2)}</span>
-        </div>`).join("")}
+      <h4>Read it through</h4>
+      <div class="qtabs">${tabs}</div>
+      <p class="qnote">Concepts are re-ranked by what <b>${QLABEL[g]}</b> actually attests
+        (${p.rows} passage${p.rows === 1 ? "" : "s"} across ${p.books} book${p.books === 1 ? "" : "s"}).
+        ${g === "all"
+          ? `The ${S.data.queries.length} queries were scored over the whole collection; the tabs separate that by who wrote the book.`
+          : `Whole collection: ${allp.rows} passages, ${allp.books} books.`}</p>
+    </div>
+
+    <div class="d-sec">
+      <h4>Top-ranked concepts · ${QLABEL[g]}</h4>
+      ${rows}
+    </div>
+
+    <div class="d-sec">
+      <h4>Supporting passages · ${QLABEL[g]}</h4>
+      ${sampleRows}
+      <button class="mini q-search" data-run="${esc(q.text)}">search all ${esc(q.text)} &rarr;</button>
     </div>`;
+
   detail.classList.remove("hidden");
   detail.querySelector(".close").onclick = clearQuery;
+  detail.querySelectorAll(".qtab").forEach(el => {
+    el.onclick = () => setQueryPersp(el.dataset.g);
+  });
   detail.querySelectorAll(".qrank").forEach(el => {
     el.onclick = () => {
       detail.querySelectorAll(".qrank").forEach(e => e.classList.remove("sel"));
@@ -1597,6 +1830,17 @@ function renderQueryDetail() {
       selectById(el.dataset.id, true);
     };
   });
+  const fire = (el) => openQueryPassage(samples[+el.dataset.i]);
+  detail.querySelectorAll(".qpass").forEach(el => {
+    el.onclick = (e) => { if (!e.target.closest("button")) fire(el); };
+    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(el); } };
+  });
+  detail.querySelectorAll(".qpass .ev-open").forEach(btn => {
+    btn.onclick = (e) => { e.stopPropagation(); fire(btn); };
+  });
+  const run = detail.querySelector(".q-search");
+  if (run) run.onclick = () =>
+    document.dispatchEvent(new CustomEvent("atlas:search", { detail: run.dataset.run }));
   detail.scrollTop = 0;
 }
 

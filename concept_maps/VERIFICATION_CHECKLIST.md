@@ -7,7 +7,7 @@
 - [ ] For each book, list 2-3 key passages (page + quote) proving you read it — not just evidence for concepts
 
 ## Concept Verification (For Each Previous Concept Touching Your Books)
-Previous concepts are in `Concept Maps/raw/agent-*.jsonl` (356 concepts). Filter to those where `books` overlaps your shard's book_ids.
+Previous concepts are in `concept_maps/raw/agent-*.jsonl` (356 concepts). Filter to those where `books` overlaps your shard's book_ids.
 
 For EACH such concept:
 - [ ] Verify `concept_id` is snake_case singular, `category_path` is 2-4 levels and sensible
@@ -25,7 +25,7 @@ For EACH such concept:
 - [ ] Focus on cross-book connections: concepts that link multiple books in your shard (e.g., a concept appearing in both a Hutcheson and a Shaftesbury book with different perspectives)
 
 ## Output
-Write to `Concept Maps/verified/verify-XX.jsonl` — one JSON per line for verified/new concepts with added `verification` field:
+Write to `concept_maps/verified/verify-XX.jsonl` — one JSON per line for verified/new concepts with added `verification` field:
 ```json
 {
   "concept_id": "self_love",
@@ -41,7 +41,7 @@ Write to `Concept Maps/verified/verify-XX.jsonl` — one JSON per line for verif
 }
 ```
 
-Also write a report to `Concept Maps/verified_reports/verify-XX-report.md` with:
+Also write a report to `concept_maps/verified_reports/verify-XX-report.md` with:
 - Reading stats table
 - Verification table (concept, verdict, issues)
 - New concepts added

@@ -1,9 +1,10 @@
 import json, glob, collections, re, os, pathlib, math
 from collections import Counter, defaultdict
 
-raw_dir = "/store/shuvam/BMoral/Concept Maps/raw"
-merged_dir = "/store/shuvam/BMoral/Concept Maps/merged"
-queries_path = "/store/shuvam/BMoral/Concept Maps/queries.txt"
+REPO = pathlib.Path(__file__).resolve().parents[1]
+raw_dir = f"{REPO}/concept_maps/raw"
+merged_dir = f"{REPO}/concept_maps/merged"
+queries_path = f"{REPO}/concept_maps/queries.txt"
 
 os.makedirs(merged_dir, exist_ok=True)
 

@@ -1,0 +1,2456 @@
+{
+  "groups": {
+    "women_passages": 14433,
+    "men_passages": 73648,
+    "women_books": 37,
+    "men_books": 153
+  },
+  "concept_sets": {
+    "women": 187,
+    "men": 200,
+    "shared": 186,
+    "women_only": 1,
+    "men_only": 14,
+    "jaccard": 0.9254,
+    "share_of_women_also_in_men": 0.9947,
+    "share_of_men_also_in_women": 0.93
+  },
+  "women_only_top": [
+    {
+      "concept": "Education of Women",
+      "women_hits": 1,
+      "women_books": 1
+    }
+  ],
+  "men_only_top": [
+    {
+      "concept": "War",
+      "men_hits": 160,
+      "men_books": 13
+    },
+    {
+      "concept": "Perfect Right",
+      "men_hits": 133,
+      "men_books": 11
+    },
+    {
+      "concept": "Civil Liberty",
+      "men_hits": 128,
+      "men_books": 12
+    },
+    {
+      "concept": "Soliloquy",
+      "men_hits": 77,
+      "men_books": 20
+    },
+    {
+      "concept": "Civil Subjection",
+      "men_hits": 76,
+      "men_books": 8
+    },
+    {
+      "concept": "Double Doctrine",
+      "men_hits": 52,
+      "men_books": 3
+    },
+    {
+      "concept": "Parental Authority",
+      "men_hits": 48,
+      "men_books": 8
+    },
+    {
+      "concept": "Self-Command",
+      "men_hits": 47,
+      "men_books": 13
+    },
+    {
+      "concept": "Calm Desire",
+      "men_hits": 39,
+      "men_books": 12
+    },
+    {
+      "concept": "Private War",
+      "men_hits": 34,
+      "men_books": 6
+    },
+    {
+      "concept": "Pulchritude",
+      "men_hits": 31,
+      "men_books": 8
+    },
+    {
+      "concept": "Scale of Being",
+      "men_hits": 26,
+      "men_books": 17
+    }
+  ],
+  "company": {
+    "concepts_measured": 185,
+    "mean_cosine_same_concept": 0.8809,
+    "median_cosine_same_concept": 0.9283,
+    "mean_cosine_unrelated": 0.6406,
+    "most_alike": [
+      {
+        "concept": "Immateriality",
+        "cosine": 0.9906
+      },
+      {
+        "concept": "Spirit",
+        "cosine": 0.9893
+      },
+      {
+        "concept": "Charity",
+        "cosine": 0.9882
+      },
+      {
+        "concept": "Love of Concupiscence",
+        "cosine": 0.9878
+      },
+      {
+        "concept": "Love of God",
+        "cosine": 0.986
+      },
+      {
+        "concept": "Desire",
+        "cosine": 0.9842
+      },
+      {
+        "concept": "Soul",
+        "cosine": 0.9834
+      },
+      {
+        "concept": "Power",
+        "cosine": 0.9813
+      },
+      {
+        "concept": "Dominion",
+        "cosine": 0.9796
+      },
+      {
+        "concept": "Origin of Evil",
+        "cosine": 0.979
+      }
+    ],
+    "least_alike": [
+      {
+        "concept": "Prescience",
+        "cosine": 0.0906
+      },
+      {
+        "concept": "Paternal Authority",
+        "cosine": 0.4172
+      },
+      {
+        "concept": "Divine Legation",
+        "cosine": 0.5018
+      },
+      {
+        "concept": "Divine Institution",
+        "cosine": 0.5095
+      },
+      {
+        "concept": "Positive Duty",
+        "cosine": 0.5936
+      },
+      {
+        "concept": "Moral World",
+        "cosine": 0.6016
+      },
+      {
+        "concept": "Eternal Morality",
+        "cosine": 0.6129
+      },
+      {
+        "concept": "Self-Examination",
+        "cosine": 0.6209
+      },
+      {
+        "concept": "Oath",
+        "cosine": 0.6285
+      },
+      {
+        "concept": "Degrees of Evidence",
+        "cosine": 0.6375
+      }
+    ]
+  },
+  "commonality": {
+    "observed_women_minus_men": 0.007,
+    "permutations": 2000,
+    "seed": 20260924,
+    "p_two_sided": 0.0005,
+    "sign": "positive = the women's books draw on a larger share of the concepts the men's books also use"
+  },
+  "convergence": {
+    "bin_years": 25,
+    "bins": [
+      {
+        "bin": 1675,
+        "passages": 10250,
+        "women_passages": 1253,
+        "men_passages": 8997,
+        "women_books": 5,
+        "men_books": 27,
+        "women_concepts": 160,
+        "men_concepts": 188,
+        "shared": 158,
+        "jaccard": 0.8316
+      },
+      {
+        "bin": 1700,
+        "passages": 17866,
+        "women_passages": 6135,
+        "men_passages": 11731,
+        "women_books": 16,
+        "men_books": 28,
+        "women_concepts": 174,
+        "men_concepts": 183,
+        "shared": 171,
+        "jaccard": 0.9194
+      },
+      {
+        "bin": 1725,
+        "passages": 34765,
+        "women_passages": 1328,
+        "men_passages": 33437,
+        "women_books": 4,
+        "men_books": 53,
+        "women_concepts": 136,
+        "men_concepts": 199,
+        "shared": 134,
+        "jaccard": 0.6667
+      },
+      {
+        "bin": 1750,
+        "passages": 7073,
+        "women_passages": 2408,
+        "men_passages": 4665,
+        "women_books": 2,
+        "men_books": 11,
+        "women_concepts": 173,
+        "men_concepts": 182,
+        "shared": 164,
+        "jaccard": 0.8586
+      }
+    ]
+  },
+  "divergence_link": {
+    "n": 185,
+    "spearman_rho_rate_vs_company": 0.3862,
+    "p": 5.676979538024944e-08,
+    "reading": "concepts the two collections use at more unequal rates are also the ones they use in less similar company"
+  },
+  "concepts_ranked": [
+    {
+      "id": "will",
+      "concept": "Will",
+      "women_per_1000": 300.007,
+      "men_per_1000": 248.574,
+      "women_books": 37,
+      "men_books": 153,
+      "women_hits": 4330,
+      "men_hits": 18307,
+      "log2_ratio": 0.271
+    },
+    {
+      "id": "happiness",
+      "concept": "Happiness",
+      "women_per_1000": 237.581,
+      "men_per_1000": 238.173,
+      "women_books": 37,
+      "men_books": 152,
+      "women_hits": 3429,
+      "men_hits": 17541,
+      "log2_ratio": -0.004
+    },
+    {
+      "id": "reason",
+      "concept": "Reason",
+      "women_per_1000": 217.211,
+      "men_per_1000": 214.262,
+      "women_books": 37,
+      "men_books": 152,
+      "women_hits": 3135,
+      "men_hits": 15780,
+      "log2_ratio": 0.02
+    },
+    {
+      "id": "passion",
+      "concept": "Passion",
+      "women_per_1000": 199.681,
+      "men_per_1000": 172.564,
+      "women_books": 37,
+      "men_books": 149,
+      "women_hits": 2882,
+      "men_hits": 12709,
+      "log2_ratio": 0.211
+    },
+    {
+      "id": "virtue",
+      "concept": "Virtue",
+      "women_per_1000": 98.594,
+      "men_per_1000": 103.207,
+      "women_books": 36,
+      "men_books": 143,
+      "women_hits": 1423,
+      "men_hits": 7601,
+      "log2_ratio": -0.066
+    },
+    {
+      "id": "necessity",
+      "concept": "Necessity",
+      "women_per_1000": 92.427,
+      "men_per_1000": 106.031,
+      "women_books": 37,
+      "men_books": 149,
+      "women_hits": 1334,
+      "men_hits": 7809,
+      "log2_ratio": -0.198
+    },
+    {
+      "id": "time",
+      "concept": "Time",
+      "women_per_1000": 92.011,
+      "men_per_1000": 96.73,
+      "women_books": 37,
+      "men_books": 149,
+      "women_hits": 1328,
+      "men_hits": 7124,
+      "log2_ratio": -0.072
+    },
+    {
+      "id": "soul",
+      "concept": "Soul",
+      "women_per_1000": 102.612,
+      "men_per_1000": 83.668,
+      "women_books": 37,
+      "men_books": 140,
+      "women_hits": 1481,
+      "men_hits": 6162,
+      "log2_ratio": 0.294
+    },
+    {
+      "id": "friendship",
+      "concept": "Friendship",
+      "women_per_1000": 96.723,
+      "men_per_1000": 87.674,
+      "women_books": 37,
+      "men_books": 146,
+      "women_hits": 1396,
+      "men_hits": 6457,
+      "log2_ratio": 0.142
+    },
+    {
+      "id": "love",
+      "concept": "Love",
+      "women_per_1000": 115.291,
+      "men_per_1000": 63.641,
+      "women_books": 35,
+      "men_books": 143,
+      "women_hits": 1664,
+      "men_hits": 4687,
+      "log2_ratio": 0.857
+    },
+    {
+      "id": "spirit",
+      "concept": "Spirit",
+      "women_per_1000": 91.526,
+      "men_per_1000": 85.08,
+      "women_books": 35,
+      "men_books": 144,
+      "women_hits": 1321,
+      "men_hits": 6266,
+      "log2_ratio": 0.105
+    },
+    {
+      "id": "dominion",
+      "concept": "Dominion",
+      "women_per_1000": 67.623,
+      "men_per_1000": 97.559,
+      "women_books": 37,
+      "men_books": 138,
+      "women_hits": 976,
+      "men_hits": 7185,
+      "log2_ratio": -0.529
+    },
+    {
+      "id": "immateriality",
+      "concept": "Immateriality",
+      "women_per_1000": 85.499,
+      "men_per_1000": 77.558,
+      "women_books": 35,
+      "men_books": 141,
+      "women_hits": 1234,
+      "men_hits": 5712,
+      "log2_ratio": 0.141
+    },
+    {
+      "id": "power",
+      "concept": "Power",
+      "women_per_1000": 63.258,
+      "men_per_1000": 94.232,
+      "women_books": 37,
+      "men_books": 138,
+      "women_hits": 913,
+      "men_hits": 6940,
+      "log2_ratio": -0.575
+    },
+    {
+      "id": "beauty_and_order",
+      "concept": "Beauty and Order",
+      "women_per_1000": 51.687,
+      "men_per_1000": 86.044,
+      "women_books": 37,
+      "men_books": 147,
+      "women_hits": 746,
+      "men_hits": 6337,
+      "log2_ratio": -0.735
+    },
+    {
+      "id": "providence",
+      "concept": "Providence",
+      "women_per_1000": 78.501,
+      "men_per_1000": 56.091,
+      "women_books": 37,
+      "men_books": 140,
+      "women_hits": 1133,
+      "men_hits": 4131,
+      "log2_ratio": 0.485
+    },
+    {
+      "id": "beauty",
+      "concept": "Beauty",
+      "women_per_1000": 65.891,
+      "men_per_1000": 63.736,
+      "women_books": 36,
+      "men_books": 137,
+      "women_hits": 951,
+      "men_hits": 4694,
+      "log2_ratio": 0.048
+    },
+    {
+      "id": "liberty",
+      "concept": "Liberty",
+      "women_per_1000": 64.366,
+      "men_per_1000": 65.161,
+      "women_books": 37,
+      "men_books": 142,
+      "women_hits": 929,
+      "men_hits": 4799,
+      "log2_ratio": -0.018
+    },
+    {
+      "id": "pleasure",
+      "concept": "Pleasure",
+      "women_per_1000": 62.149,
+      "men_per_1000": 66.587,
+      "women_books": 36,
+      "men_books": 147,
+      "women_hits": 897,
+      "men_hits": 4904,
+      "log2_ratio": -0.1
+    },
+    {
+      "id": "civil_society",
+      "concept": "Civil Society",
+      "women_per_1000": 42.334,
+      "men_per_1000": 80.966,
+      "women_books": 35,
+      "men_books": 142,
+      "women_hits": 611,
+      "men_hits": 5963,
+      "log2_ratio": -0.935
+    },
+    {
+      "id": "habit",
+      "concept": "Habit",
+      "women_per_1000": 55.221,
+      "men_per_1000": 61.563,
+      "women_books": 35,
+      "men_books": 141,
+      "women_hits": 797,
+      "men_hits": 4534,
+      "log2_ratio": -0.157
+    },
+    {
+      "id": "honour",
+      "concept": "Honour",
+      "women_per_1000": 74.829,
+      "men_per_1000": 38.793,
+      "women_books": 34,
+      "men_books": 138,
+      "women_hits": 1080,
+      "men_hits": 2857,
+      "log2_ratio": 0.948
+    },
+    {
+      "id": "evil",
+      "concept": "Evil",
+      "women_per_1000": 51.202,
+      "men_per_1000": 61.441,
+      "women_books": 35,
+      "men_books": 130,
+      "women_hits": 739,
+      "men_hits": 4525,
+      "log2_ratio": -0.263
+    },
+    {
+      "id": "idea",
+      "concept": "Idea",
+      "women_per_1000": 35.128,
+      "men_per_1000": 73.376,
+      "women_books": 30,
+      "men_books": 130,
+      "women_hits": 507,
+      "men_hits": 5404,
+      "log2_ratio": -1.063
+    },
+    {
+      "id": "desire",
+      "concept": "Desire",
+      "women_per_1000": 55.498,
+      "men_per_1000": 48.474,
+      "women_books": 35,
+      "men_books": 134,
+      "women_hits": 801,
+      "men_hits": 3570,
+      "log2_ratio": 0.195
+    },
+    {
+      "id": "character_development",
+      "concept": "Character Development",
+      "women_per_1000": 45.244,
+      "men_per_1000": 56.2,
+      "women_books": 37,
+      "men_books": 141,
+      "women_hits": 653,
+      "men_hits": 4139,
+      "log2_ratio": -0.313
+    },
+    {
+      "id": "obligation",
+      "concept": "Obligation",
+      "women_per_1000": 49.331,
+      "men_per_1000": 51.475,
+      "women_books": 36,
+      "men_books": 132,
+      "women_hits": 712,
+      "men_hits": 3791,
+      "log2_ratio": -0.061
+    },
+    {
+      "id": "private_vice",
+      "concept": "Private Vice",
+      "women_per_1000": 49.747,
+      "men_per_1000": 45.514,
+      "women_books": 35,
+      "men_books": 133,
+      "women_hits": 718,
+      "men_hits": 3352,
+      "log2_ratio": 0.128
+    },
+    {
+      "id": "intellect",
+      "concept": "Intellect",
+      "women_per_1000": 39.008,
+      "men_per_1000": 55.48,
+      "women_books": 33,
+      "men_books": 139,
+      "women_hits": 563,
+      "men_hits": 4086,
+      "log2_ratio": -0.508
+    },
+    {
+      "id": "marriage",
+      "concept": "Marriage",
+      "women_per_1000": 62.357,
+      "men_per_1000": 29.926,
+      "women_books": 37,
+      "men_books": 122,
+      "women_hits": 900,
+      "men_hits": 2204,
+      "log2_ratio": 1.059
+    },
+    {
+      "id": "duty",
+      "concept": "Duty",
+      "women_per_1000": 65.614,
+      "men_per_1000": 23.857,
+      "women_books": 36,
+      "men_books": 129,
+      "women_hits": 947,
+      "men_hits": 1757,
+      "log2_ratio": 1.46
+    },
+    {
+      "id": "character",
+      "concept": "Character",
+      "women_per_1000": 38.038,
+      "men_per_1000": 47.795,
+      "women_books": 36,
+      "men_books": 135,
+      "women_hits": 549,
+      "men_hits": 3520,
+      "log2_ratio": -0.329
+    },
+    {
+      "id": "origin_of_evil",
+      "concept": "Origin of Evil",
+      "women_per_1000": 38.107,
+      "men_per_1000": 45.079,
+      "women_books": 29,
+      "men_books": 122,
+      "women_hits": 550,
+      "men_hits": 3320,
+      "log2_ratio": -0.242
+    },
+    {
+      "id": "love_of_concupiscence",
+      "concept": "Love of Concupiscence",
+      "women_per_1000": 43.234,
+      "men_per_1000": 38.426,
+      "women_books": 35,
+      "men_books": 126,
+      "women_hits": 624,
+      "men_hits": 2830,
+      "log2_ratio": 0.17
+    },
+    {
+      "id": "consciousness",
+      "concept": "Consciousness",
+      "women_per_1000": 30.624,
+      "men_per_1000": 50.945,
+      "women_books": 34,
+      "men_books": 137,
+      "women_hits": 442,
+      "men_hits": 3752,
+      "log2_ratio": -0.734
+    },
+    {
+      "id": "affection",
+      "concept": "Affection",
+      "women_per_1000": 28.13,
+      "men_per_1000": 53.416,
+      "women_books": 30,
+      "men_books": 122,
+      "women_hits": 406,
+      "men_hits": 3934,
+      "log2_ratio": -0.925
+    },
+    {
+      "id": "law",
+      "concept": "Law",
+      "women_per_1000": 31.733,
+      "men_per_1000": 48.596,
+      "women_books": 36,
+      "men_books": 131,
+      "women_hits": 458,
+      "men_hits": 3579,
+      "log2_ratio": -0.615
+    },
+    {
+      "id": "reward_and_punishment",
+      "concept": "Reward and Punishment",
+      "women_per_1000": 40.948,
+      "men_per_1000": 37.964,
+      "women_books": 34,
+      "men_books": 132,
+      "women_hits": 591,
+      "men_hits": 2796,
+      "log2_ratio": 0.109
+    },
+    {
+      "id": "education",
+      "concept": "Education",
+      "women_per_1000": 33.188,
+      "men_per_1000": 40.3,
+      "women_books": 33,
+      "men_books": 135,
+      "women_hits": 479,
+      "men_hits": 2968,
+      "log2_ratio": -0.28
+    },
+    {
+      "id": "wisdom",
+      "concept": "Wisdom",
+      "women_per_1000": 40.324,
+      "men_per_1000": 32.723,
+      "women_books": 34,
+      "men_books": 123,
+      "women_hits": 582,
+      "men_hits": 2410,
+      "log2_ratio": 0.301
+    },
+    {
+      "id": "scripture",
+      "concept": "Scripture",
+      "women_per_1000": 51.271,
+      "men_per_1000": 21.372,
+      "women_books": 28,
+      "men_books": 98,
+      "women_hits": 740,
+      "men_hits": 1574,
+      "log2_ratio": 1.262
+    },
+    {
+      "id": "vice",
+      "concept": "Vice",
+      "women_per_1000": 30.555,
+      "men_per_1000": 35.86,
+      "women_books": 34,
+      "men_books": 126,
+      "women_hits": 441,
+      "men_hits": 2641,
+      "log2_ratio": -0.231
+    },
+    {
+      "id": "devotion",
+      "concept": "Devotion",
+      "women_per_1000": 46.006,
+      "men_per_1000": 17.842,
+      "women_books": 33,
+      "men_books": 120,
+      "women_hits": 664,
+      "men_hits": 1314,
+      "log2_ratio": 1.367
+    },
+    {
+      "id": "pride",
+      "concept": "Pride",
+      "women_per_1000": 41.156,
+      "men_per_1000": 21.277,
+      "women_books": 35,
+      "men_books": 121,
+      "women_hits": 594,
+      "men_hits": 1567,
+      "log2_ratio": 0.952
+    },
+    {
+      "id": "conversation",
+      "concept": "Conversation",
+      "women_per_1000": 31.525,
+      "men_per_1000": 30.143,
+      "women_books": 33,
+      "men_books": 132,
+      "women_hits": 455,
+      "men_hits": 2220,
+      "log2_ratio": 0.065
+    },
+    {
+      "id": "benevolence",
+      "concept": "Benevolence",
+      "women_per_1000": 29.931,
+      "men_per_1000": 30.103,
+      "women_books": 30,
+      "men_books": 126,
+      "women_hits": 432,
+      "men_hits": 2217,
+      "log2_ratio": -0.008
+    },
+    {
+      "id": "divine_law",
+      "concept": "Divine Law",
+      "women_per_1000": 33.673,
+      "men_per_1000": 25.296,
+      "women_books": 26,
+      "men_books": 110,
+      "women_hits": 486,
+      "men_hits": 1863,
+      "log2_ratio": 0.413
+    },
+    {
+      "id": "conscience",
+      "concept": "Conscience",
+      "women_per_1000": 28.407,
+      "men_per_1000": 29.818,
+      "women_books": 33,
+      "men_books": 129,
+      "women_hits": 410,
+      "men_hits": 2196,
+      "log2_ratio": -0.07
+    },
+    {
+      "id": "humility",
+      "concept": "Humility",
+      "women_per_1000": 28.892,
+      "men_per_1000": 26.056,
+      "women_books": 35,
+      "men_books": 106,
+      "women_hits": 417,
+      "men_hits": 1919,
+      "log2_ratio": 0.149
+    },
+    {
+      "id": "perfection",
+      "concept": "Perfection",
+      "women_per_1000": 21.201,
+      "men_per_1000": 30.266,
+      "women_books": 26,
+      "men_books": 118,
+      "women_hits": 306,
+      "men_hits": 2229,
+      "log2_ratio": -0.514
+    },
+    {
+      "id": "moral_obligation",
+      "concept": "Moral Obligation",
+      "women_per_1000": 26.121,
+      "men_per_1000": 25.079,
+      "women_books": 29,
+      "men_books": 118,
+      "women_hits": 377,
+      "men_hits": 1847,
+      "log2_ratio": 0.059
+    },
+    {
+      "id": "government",
+      "concept": "Government",
+      "women_per_1000": 21.34,
+      "men_per_1000": 29.505,
+      "women_books": 30,
+      "men_books": 124,
+      "women_hits": 308,
+      "men_hits": 2173,
+      "log2_ratio": -0.467
+    },
+    {
+      "id": "justice",
+      "concept": "Justice",
+      "women_per_1000": 25.151,
+      "men_per_1000": 22.54,
+      "women_books": 30,
+      "men_books": 132,
+      "women_hits": 363,
+      "men_hits": 1660,
+      "log2_ratio": 0.158
+    },
+    {
+      "id": "religious_practice",
+      "concept": "Religious Practice",
+      "women_per_1000": 29.793,
+      "men_per_1000": 17.421,
+      "women_books": 31,
+      "men_books": 114,
+      "women_hits": 430,
+      "men_hits": 1283,
+      "log2_ratio": 0.774
+    },
+    {
+      "id": "love_of_god",
+      "concept": "Love of God",
+      "women_per_1000": 33.119,
+      "men_per_1000": 11.229,
+      "women_books": 28,
+      "men_books": 111,
+      "women_hits": 478,
+      "men_hits": 827,
+      "log2_ratio": 1.56
+    },
+    {
+      "id": "wit_and_humour",
+      "concept": "Wit and Humour",
+      "women_per_1000": 30.694,
+      "men_per_1000": 13.049,
+      "women_books": 28,
+      "men_books": 113,
+      "women_hits": 443,
+      "men_hits": 961,
+      "log2_ratio": 1.234
+    },
+    {
+      "id": "reparation",
+      "concept": "Reparation",
+      "women_per_1000": 22.31,
+      "men_per_1000": 21.155,
+      "women_books": 35,
+      "men_books": 131,
+      "women_hits": 322,
+      "men_hits": 1558,
+      "log2_ratio": 0.077
+    },
+    {
+      "id": "marriage_market",
+      "concept": "Marriage Market",
+      "women_per_1000": 26.259,
+      "men_per_1000": 16.511,
+      "women_books": 34,
+      "men_books": 116,
+      "women_hits": 379,
+      "men_hits": 1216,
+      "log2_ratio": 0.669
+    },
+    {
+      "id": "imagination",
+      "concept": "Imagination",
+      "women_per_1000": 19.331,
+      "men_per_1000": 23.286,
+      "women_books": 33,
+      "men_books": 133,
+      "women_hits": 279,
+      "men_hits": 1715,
+      "log2_ratio": -0.269
+    },
+    {
+      "id": "miracle",
+      "concept": "Miracle",
+      "women_per_1000": 21.964,
+      "men_per_1000": 20.163,
+      "women_books": 33,
+      "men_books": 128,
+      "women_hits": 317,
+      "men_hits": 1485,
+      "log2_ratio": 0.123
+    },
+    {
+      "id": "example",
+      "concept": "Example",
+      "women_per_1000": 21.479,
+      "men_per_1000": 20.639,
+      "women_books": 31,
+      "men_books": 126,
+      "women_hits": 310,
+      "men_hits": 1520,
+      "log2_ratio": 0.058
+    },
+    {
+      "id": "fortune",
+      "concept": "Fortune",
+      "women_per_1000": 23.904,
+      "men_per_1000": 17.814,
+      "women_books": 34,
+      "men_books": 122,
+      "women_hits": 345,
+      "men_hits": 1312,
+      "log2_ratio": 0.424
+    },
+    {
+      "id": "punishment",
+      "concept": "Punishment",
+      "women_per_1000": 18.776,
+      "men_per_1000": 21.997,
+      "women_books": 31,
+      "men_books": 107,
+      "women_hits": 271,
+      "men_hits": 1620,
+      "log2_ratio": -0.228
+    },
+    {
+      "id": "infinity",
+      "concept": "Infinity",
+      "women_per_1000": 14.896,
+      "men_per_1000": 24.862,
+      "women_books": 25,
+      "men_books": 124,
+      "women_hits": 215,
+      "men_hits": 1831,
+      "log2_ratio": -0.739
+    },
+    {
+      "id": "election",
+      "concept": "Election",
+      "women_per_1000": 16.975,
+      "men_per_1000": 21.29,
+      "women_books": 30,
+      "men_books": 112,
+      "women_hits": 245,
+      "men_hits": 1568,
+      "log2_ratio": -0.327
+    },
+    {
+      "id": "property",
+      "concept": "Property",
+      "women_per_1000": 12.679,
+      "men_per_1000": 25.187,
+      "women_books": 27,
+      "men_books": 108,
+      "women_hits": 183,
+      "men_hits": 1855,
+      "log2_ratio": -0.99
+    },
+    {
+      "id": "grace",
+      "concept": "Grace",
+      "women_per_1000": 25.774,
+      "men_per_1000": 11.636,
+      "women_books": 28,
+      "men_books": 99,
+      "women_hits": 372,
+      "men_hits": 857,
+      "log2_ratio": 1.147
+    },
+    {
+      "id": "future_state",
+      "concept": "Future State",
+      "women_per_1000": 16.975,
+      "men_per_1000": 19.851,
+      "women_books": 25,
+      "men_books": 100,
+      "women_hits": 245,
+      "men_hits": 1462,
+      "log2_ratio": -0.226
+    },
+    {
+      "id": "luxury",
+      "concept": "Luxury",
+      "women_per_1000": 20.716,
+      "men_per_1000": 15.506,
+      "women_books": 31,
+      "men_books": 112,
+      "women_hits": 299,
+      "men_hits": 1142,
+      "log2_ratio": 0.418
+    },
+    {
+      "id": "resignation",
+      "concept": "Resignation",
+      "women_per_1000": 23.488,
+      "men_per_1000": 12.465,
+      "women_books": 31,
+      "men_books": 118,
+      "women_hits": 339,
+      "men_hits": 918,
+      "log2_ratio": 0.914
+    },
+    {
+      "id": "custom",
+      "concept": "Custom",
+      "women_per_1000": 16.213,
+      "men_per_1000": 18.263,
+      "women_books": 31,
+      "men_books": 113,
+      "women_hits": 234,
+      "men_hits": 1345,
+      "log2_ratio": -0.172
+    },
+    {
+      "id": "fatalism",
+      "concept": "Fatalism",
+      "women_per_1000": 25.359,
+      "men_per_1000": 9.084,
+      "women_books": 31,
+      "men_books": 100,
+      "women_hits": 366,
+      "men_hits": 669,
+      "log2_ratio": 1.481
+    },
+    {
+      "id": "divine_providence",
+      "concept": "Divine Providence",
+      "women_per_1000": 13.095,
+      "men_per_1000": 20.802,
+      "women_books": 30,
+      "men_books": 116,
+      "women_hits": 189,
+      "men_hits": 1532,
+      "log2_ratio": -0.668
+    },
+    {
+      "id": "moral_sense",
+      "concept": "Moral Sense",
+      "women_per_1000": 9.908,
+      "men_per_1000": 23.259,
+      "women_books": 20,
+      "men_books": 91,
+      "women_hits": 143,
+      "men_hits": 1713,
+      "log2_ratio": -1.231
+    },
+    {
+      "id": "esteem",
+      "concept": "Esteem",
+      "women_per_1000": 16.144,
+      "men_per_1000": 15.547,
+      "women_books": 31,
+      "men_books": 118,
+      "women_hits": 233,
+      "men_hits": 1145,
+      "log2_ratio": 0.054
+    },
+    {
+      "id": "sacrament",
+      "concept": "Sacrament",
+      "women_per_1000": 29.585,
+      "men_per_1000": 1.955,
+      "women_books": 14,
+      "men_books": 46,
+      "women_hits": 427,
+      "men_hits": 144,
+      "log2_ratio": 3.92
+    },
+    {
+      "id": "revelation",
+      "concept": "Revelation",
+      "women_per_1000": 16.49,
+      "men_per_1000": 13.877,
+      "women_books": 24,
+      "men_books": 104,
+      "women_hits": 238,
+      "men_hits": 1022,
+      "log2_ratio": 0.249
+    },
+    {
+      "id": "charity",
+      "concept": "Charity",
+      "women_per_1000": 21.964,
+      "men_per_1000": 8.201,
+      "women_books": 28,
+      "men_books": 103,
+      "women_hits": 317,
+      "men_hits": 604,
+      "log2_ratio": 1.421
+    },
+    {
+      "id": "human_nature",
+      "concept": "Human Nature",
+      "women_per_1000": 9.769,
+      "men_per_1000": 20.136,
+      "women_books": 18,
+      "men_books": 103,
+      "women_hits": 141,
+      "men_hits": 1483,
+      "log2_ratio": -1.043
+    },
+    {
+      "id": "promise",
+      "concept": "Promise",
+      "women_per_1000": 15.104,
+      "men_per_1000": 14.108,
+      "women_books": 27,
+      "men_books": 109,
+      "women_hits": 218,
+      "men_hits": 1039,
+      "log2_ratio": 0.098
+    },
+    {
+      "id": "prejudice",
+      "concept": "Prejudice",
+      "women_per_1000": 15.589,
+      "men_per_1000": 13.361,
+      "women_books": 29,
+      "men_books": 122,
+      "women_hits": 225,
+      "men_hits": 984,
+      "log2_ratio": 0.223
+    },
+    {
+      "id": "slavery",
+      "concept": "Slavery",
+      "women_per_1000": 15.035,
+      "men_per_1000": 12.899,
+      "women_books": 30,
+      "men_books": 113,
+      "women_hits": 217,
+      "men_hits": 950,
+      "log2_ratio": 0.221
+    },
+    {
+      "id": "atheism",
+      "concept": "Atheism",
+      "women_per_1000": 13.441,
+      "men_per_1000": 14.013,
+      "women_books": 27,
+      "men_books": 105,
+      "women_hits": 194,
+      "men_hits": 1032,
+      "log2_ratio": -0.06
+    },
+    {
+      "id": "substance",
+      "concept": "Substance",
+      "women_per_1000": 8.938,
+      "men_per_1000": 18.154,
+      "women_books": 25,
+      "men_books": 110,
+      "women_hits": 129,
+      "men_hits": 1337,
+      "log2_ratio": -1.022
+    },
+    {
+      "id": "natural_religion",
+      "concept": "Natural Religion",
+      "women_per_1000": 7.344,
+      "men_per_1000": 17.584,
+      "women_books": 17,
+      "men_books": 99,
+      "women_hits": 106,
+      "men_hits": 1295,
+      "log2_ratio": -1.26
+    },
+    {
+      "id": "divine_will",
+      "concept": "Divine Will",
+      "women_per_1000": 16.975,
+      "men_per_1000": 7.712,
+      "women_books": 21,
+      "men_books": 76,
+      "women_hits": 245,
+      "men_hits": 568,
+      "log2_ratio": 1.138
+    },
+    {
+      "id": "immortality",
+      "concept": "Immortality",
+      "women_per_1000": 13.234,
+      "men_per_1000": 11.216,
+      "women_books": 27,
+      "men_books": 92,
+      "women_hits": 191,
+      "men_hits": 826,
+      "log2_ratio": 0.239
+    },
+    {
+      "id": "moral_fitness",
+      "concept": "Moral Fitness",
+      "women_per_1000": 16.421,
+      "men_per_1000": 7.59,
+      "women_books": 11,
+      "men_books": 70,
+      "women_hits": 237,
+      "men_hits": 559,
+      "log2_ratio": 1.113
+    },
+    {
+      "id": "trinity",
+      "concept": "Trinity",
+      "women_per_1000": 13.234,
+      "men_per_1000": 10.632,
+      "women_books": 19,
+      "men_books": 63,
+      "women_hits": 191,
+      "men_hits": 783,
+      "log2_ratio": 0.316
+    },
+    {
+      "id": "imperfection",
+      "concept": "Imperfection",
+      "women_per_1000": 11.848,
+      "men_per_1000": 11.786,
+      "women_books": 30,
+      "men_books": 121,
+      "women_hits": 171,
+      "men_hits": 868,
+      "log2_ratio": 0.008
+    },
+    {
+      "id": "sacramental_remembrance",
+      "concept": "Sacramental Remembrance",
+      "women_per_1000": 22.587,
+      "men_per_1000": 0.896,
+      "women_books": 14,
+      "men_books": 30,
+      "women_hits": 326,
+      "men_hits": 66,
+      "log2_ratio": 4.656
+    },
+    {
+      "id": "shame",
+      "concept": "Shame",
+      "women_per_1000": 15.174,
+      "men_per_1000": 8.16,
+      "women_books": 33,
+      "men_books": 100,
+      "women_hits": 219,
+      "men_hits": 601,
+      "log2_ratio": 0.895
+    },
+    {
+      "id": "natural_law",
+      "concept": "Natural Law",
+      "women_per_1000": 4.434,
+      "men_per_1000": 18.48,
+      "women_books": 11,
+      "men_books": 88,
+      "women_hits": 64,
+      "men_hits": 1361,
+      "log2_ratio": -2.059
+    },
+    {
+      "id": "stoic_indifference",
+      "concept": "Stoic Indifference",
+      "women_per_1000": 10.462,
+      "men_per_1000": 12.071,
+      "women_books": 27,
+      "men_books": 120,
+      "women_hits": 151,
+      "men_hits": 889,
+      "log2_ratio": -0.206
+    },
+    {
+      "id": "general_law",
+      "concept": "General Law",
+      "women_per_1000": 3.395,
+      "men_per_1000": 19.118,
+      "women_books": 10,
+      "men_books": 81,
+      "women_hits": 49,
+      "men_hits": 1408,
+      "log2_ratio": -2.493
+    },
+    {
+      "id": "self_love",
+      "concept": "Self-Love",
+      "women_per_1000": 6.028,
+      "men_per_1000": 15.873,
+      "women_books": 18,
+      "men_books": 96,
+      "women_hits": 87,
+      "men_hits": 1169,
+      "log2_ratio": -1.397
+    },
+    {
+      "id": "sacrifice",
+      "concept": "Sacrifice and Atonement",
+      "women_per_1000": 15.035,
+      "men_per_1000": 6.11,
+      "women_books": 32,
+      "men_books": 91,
+      "women_hits": 217,
+      "men_hits": 450,
+      "log2_ratio": 1.299
+    },
+    {
+      "id": "taste",
+      "concept": "Taste",
+      "women_per_1000": 6.929,
+      "men_per_1000": 14.148,
+      "women_books": 20,
+      "men_books": 106,
+      "women_hits": 100,
+      "men_hits": 1042,
+      "log2_ratio": -1.03
+    },
+    {
+      "id": "marriage_governance",
+      "concept": "Marriage Governance",
+      "women_per_1000": 11.224,
+      "men_per_1000": 8.962,
+      "women_books": 31,
+      "men_books": 81,
+      "women_hits": 162,
+      "men_hits": 660,
+      "log2_ratio": 0.325
+    },
+    {
+      "id": "faction",
+      "concept": "Faction",
+      "women_per_1000": 8.799,
+      "men_per_1000": 10.686,
+      "women_books": 24,
+      "men_books": 85,
+      "women_hits": 127,
+      "men_hits": 787,
+      "log2_ratio": -0.28
+    },
+    {
+      "id": "modesty",
+      "concept": "Modesty",
+      "women_per_1000": 11.709,
+      "men_per_1000": 6.368,
+      "women_books": 27,
+      "men_books": 96,
+      "women_hits": 169,
+      "men_hits": 469,
+      "log2_ratio": 0.879
+    },
+    {
+      "id": "public_good",
+      "concept": "Public Good",
+      "women_per_1000": 3.256,
+      "men_per_1000": 14.379,
+      "women_books": 19,
+      "men_books": 81,
+      "women_hits": 47,
+      "men_hits": 1059,
+      "log2_ratio": -2.143
+    },
+    {
+      "id": "approbation",
+      "concept": "Approbation",
+      "women_per_1000": 6.513,
+      "men_per_1000": 10.822,
+      "women_books": 18,
+      "men_books": 85,
+      "women_hits": 94,
+      "men_hits": 797,
+      "log2_ratio": -0.733
+    },
+    {
+      "id": "consent",
+      "concept": "Consent",
+      "women_per_1000": 3.949,
+      "men_per_1000": 13.049,
+      "women_books": 20,
+      "men_books": 89,
+      "women_hits": 57,
+      "men_hits": 961,
+      "log2_ratio": -1.724
+    },
+    {
+      "id": "stoicism",
+      "concept": "Stoicism",
+      "women_per_1000": 5.751,
+      "men_per_1000": 11.216,
+      "women_books": 18,
+      "men_books": 87,
+      "women_hits": 83,
+      "men_hits": 826,
+      "log2_ratio": -0.964
+    },
+    {
+      "id": "enthusiasm",
+      "concept": "Enthusiasm",
+      "women_per_1000": 9.631,
+      "men_per_1000": 7.278,
+      "women_books": 21,
+      "men_books": 78,
+      "women_hits": 139,
+      "men_hits": 536,
+      "log2_ratio": 0.404
+    },
+    {
+      "id": "ridicule",
+      "concept": "Ridicule",
+      "women_per_1000": 12.194,
+      "men_per_1000": 4.046,
+      "women_books": 21,
+      "men_books": 62,
+      "women_hits": 176,
+      "men_hits": 298,
+      "log2_ratio": 1.592
+    },
+    {
+      "id": "meekness",
+      "concept": "Meekness",
+      "women_per_1000": 9.977,
+      "men_per_1000": 6.246,
+      "women_books": 25,
+      "men_books": 86,
+      "women_hits": 144,
+      "men_hits": 460,
+      "log2_ratio": 0.676
+    },
+    {
+      "id": "wit",
+      "concept": "Wit",
+      "women_per_1000": 11.571,
+      "men_per_1000": 4.046,
+      "women_books": 21,
+      "men_books": 62,
+      "women_hits": 167,
+      "men_hits": 298,
+      "log2_ratio": 1.516
+    },
+    {
+      "id": "esoteric_doctrine",
+      "concept": "Esoteric Doctrine",
+      "women_per_1000": 5.335,
+      "men_per_1000": 9.871,
+      "women_books": 19,
+      "men_books": 77,
+      "women_hits": 77,
+      "men_hits": 727,
+      "log2_ratio": -0.888
+    },
+    {
+      "id": "fitness",
+      "concept": "Fitness",
+      "women_per_1000": 9.769,
+      "men_per_1000": 5.404,
+      "women_books": 10,
+      "men_books": 54,
+      "women_hits": 141,
+      "men_hits": 398,
+      "log2_ratio": 0.854
+    },
+    {
+      "id": "sympathy",
+      "concept": "Sympathy",
+      "women_per_1000": 6.166,
+      "men_per_1000": 8.799,
+      "women_books": 29,
+      "men_books": 91,
+      "women_hits": 89,
+      "men_hits": 648,
+      "log2_ratio": -0.513
+    },
+    {
+      "id": "superstition",
+      "concept": "Superstition",
+      "women_per_1000": 7.76,
+      "men_per_1000": 6.816,
+      "women_books": 20,
+      "men_books": 72,
+      "women_hits": 112,
+      "men_hits": 502,
+      "log2_ratio": 0.187
+    },
+    {
+      "id": "contract",
+      "concept": "Contract",
+      "women_per_1000": 3.049,
+      "men_per_1000": 11.338,
+      "women_books": 22,
+      "men_books": 77,
+      "women_hits": 44,
+      "men_hits": 835,
+      "log2_ratio": -1.895
+    },
+    {
+      "id": "natural_sympathy",
+      "concept": "Natural Sympathy",
+      "women_per_1000": 6.028,
+      "men_per_1000": 7.957,
+      "women_books": 28,
+      "men_books": 89,
+      "women_hits": 87,
+      "men_hits": 586,
+      "log2_ratio": -0.401
+    },
+    {
+      "id": "civil_society_origin",
+      "concept": "Civil Society Origin",
+      "women_per_1000": 0.554,
+      "men_per_1000": 12.668,
+      "women_books": 6,
+      "men_books": 36,
+      "women_hits": 8,
+      "men_hits": 933,
+      "log2_ratio": -4.515
+    },
+    {
+      "id": "stoic_discipline",
+      "concept": "Stoic Discipline",
+      "women_per_1000": 6.721,
+      "men_per_1000": 5.784,
+      "women_books": 19,
+      "men_books": 73,
+      "women_hits": 97,
+      "men_hits": 426,
+      "log2_ratio": 0.217
+    },
+    {
+      "id": "virtue_and_atheism",
+      "concept": "Virtue and Atheism",
+      "women_per_1000": 4.296,
+      "men_per_1000": 8.065,
+      "women_books": 16,
+      "men_books": 84,
+      "women_hits": 62,
+      "men_hits": 594,
+      "log2_ratio": -0.909
+    },
+    {
+      "id": "classical_stoicism",
+      "concept": "Classical Stoicism",
+      "women_per_1000": 3.811,
+      "men_per_1000": 8.418,
+      "women_books": 16,
+      "men_books": 79,
+      "women_hits": 55,
+      "men_hits": 620,
+      "log2_ratio": -1.143
+    },
+    {
+      "id": "space",
+      "concept": "Space",
+      "women_per_1000": 2.356,
+      "men_per_1000": 9.871,
+      "women_books": 8,
+      "men_books": 83,
+      "women_hits": 34,
+      "men_hits": 727,
+      "log2_ratio": -2.067
+    },
+    {
+      "id": "moderation",
+      "concept": "Moderation",
+      "women_per_1000": 6.721,
+      "men_per_1000": 5.458,
+      "women_books": 20,
+      "men_books": 89,
+      "women_hits": 97,
+      "men_hits": 402,
+      "log2_ratio": 0.3
+    },
+    {
+      "id": "captivity",
+      "concept": "Captivity",
+      "women_per_1000": 5.404,
+      "men_per_1000": 5.2,
+      "women_books": 30,
+      "men_books": 83,
+      "women_hits": 78,
+      "men_hits": 383,
+      "log2_ratio": 0.056
+    },
+    {
+      "id": "divine_institution",
+      "concept": "Divine Institution",
+      "women_per_1000": 8.245,
+      "men_per_1000": 2.281,
+      "women_books": 14,
+      "men_books": 63,
+      "women_hits": 119,
+      "men_hits": 168,
+      "log2_ratio": 1.854
+    },
+    {
+      "id": "gradation",
+      "concept": "Gradation",
+      "women_per_1000": 4.642,
+      "men_per_1000": 5.676,
+      "women_books": 27,
+      "men_books": 95,
+      "women_hits": 67,
+      "men_hits": 418,
+      "log2_ratio": -0.29
+    },
+    {
+      "id": "university_education",
+      "concept": "University Education",
+      "women_per_1000": 1.871,
+      "men_per_1000": 8.269,
+      "women_books": 11,
+      "men_books": 66,
+      "women_hits": 27,
+      "men_hits": 609,
+      "log2_ratio": -2.144
+    },
+    {
+      "id": "prophecy",
+      "concept": "Prophecy",
+      "women_per_1000": 5.82,
+      "men_per_1000": 3.503,
+      "women_books": 14,
+      "men_books": 52,
+      "women_hits": 84,
+      "men_hits": 258,
+      "log2_ratio": 0.732
+    },
+    {
+      "id": "slavery_and_subjection",
+      "concept": "Slavery and Subjection",
+      "women_per_1000": 4.226,
+      "men_per_1000": 4.902,
+      "women_books": 21,
+      "men_books": 66,
+      "women_hits": 61,
+      "men_hits": 361,
+      "log2_ratio": -0.214
+    },
+    {
+      "id": "disinterested_affection",
+      "concept": "Disinterested Affection",
+      "women_per_1000": 4.296,
+      "men_per_1000": 4.087,
+      "women_books": 10,
+      "men_books": 43,
+      "women_hits": 62,
+      "men_hits": 301,
+      "log2_ratio": 0.072
+    },
+    {
+      "id": "stoic_seneca_reception",
+      "concept": "Stoic and Senecan Reception",
+      "women_per_1000": 3.326,
+      "men_per_1000": 4.929,
+      "women_books": 14,
+      "men_books": 62,
+      "women_hits": 48,
+      "men_hits": 363,
+      "log2_ratio": -0.568
+    },
+    {
+      "id": "logic",
+      "concept": "Logic",
+      "women_per_1000": 2.91,
+      "men_per_1000": 5.336,
+      "women_books": 17,
+      "men_books": 65,
+      "women_hits": 42,
+      "men_hits": 393,
+      "log2_ratio": -0.875
+    },
+    {
+      "id": "regulation_of_love",
+      "concept": "Regulation of Love",
+      "women_per_1000": 5.543,
+      "men_per_1000": 2.553,
+      "women_books": 20,
+      "men_books": 70,
+      "women_hits": 80,
+      "men_hits": 188,
+      "log2_ratio": 1.118
+    },
+    {
+      "id": "mortification",
+      "concept": "Mortification",
+      "women_per_1000": 5.681,
+      "men_per_1000": 2.295,
+      "women_books": 17,
+      "men_books": 51,
+      "women_hits": 82,
+      "men_hits": 169,
+      "log2_ratio": 1.308
+    },
+    {
+      "id": "tyranny",
+      "concept": "Tyranny",
+      "women_per_1000": 5.196,
+      "men_per_1000": 2.77,
+      "women_books": 22,
+      "men_books": 58,
+      "women_hits": 75,
+      "men_hits": 204,
+      "log2_ratio": 0.908
+    },
+    {
+      "id": "instinct",
+      "concept": "Instinct",
+      "women_per_1000": 2.079,
+      "men_per_1000": 5.866,
+      "women_books": 10,
+      "men_books": 75,
+      "women_hits": 30,
+      "men_hits": 432,
+      "log2_ratio": -1.496
+    },
+    {
+      "id": "state_of_nature",
+      "concept": "State of Nature",
+      "women_per_1000": 1.109,
+      "men_per_1000": 5.974,
+      "women_books": 8,
+      "men_books": 49,
+      "women_hits": 16,
+      "men_hits": 440,
+      "log2_ratio": -2.429
+    },
+    {
+      "id": "positive_duty",
+      "concept": "Positive Duty",
+      "women_per_1000": 5.959,
+      "men_per_1000": 0.923,
+      "women_books": 11,
+      "men_books": 20,
+      "women_hits": 86,
+      "men_hits": 68,
+      "log2_ratio": 2.691
+    },
+    {
+      "id": "virginity",
+      "concept": "Virginity",
+      "women_per_1000": 3.949,
+      "men_per_1000": 2.919,
+      "women_books": 24,
+      "men_books": 62,
+      "women_hits": 57,
+      "men_hits": 215,
+      "log2_ratio": 0.436
+    },
+    {
+      "id": "sensus_communis",
+      "concept": "Sensus Communis",
+      "women_per_1000": 2.564,
+      "men_per_1000": 4.291,
+      "women_books": 14,
+      "men_books": 78,
+      "women_hits": 37,
+      "men_hits": 316,
+      "log2_ratio": -0.743
+    },
+    {
+      "id": "oath",
+      "concept": "Oath",
+      "women_per_1000": 2.91,
+      "men_per_1000": 3.91,
+      "women_books": 15,
+      "men_books": 42,
+      "women_hits": 42,
+      "men_hits": 288,
+      "log2_ratio": -0.426
+    },
+    {
+      "id": "common_sense",
+      "concept": "Common Sense",
+      "women_per_1000": 2.564,
+      "men_per_1000": 4.236,
+      "women_books": 14,
+      "men_books": 78,
+      "women_hits": 37,
+      "men_hits": 312,
+      "log2_ratio": -0.724
+    },
+    {
+      "id": "stoic_virtue",
+      "concept": "Stoic Virtue",
+      "women_per_1000": 2.564,
+      "men_per_1000": 4.019,
+      "women_books": 11,
+      "men_books": 64,
+      "women_hits": 37,
+      "men_hits": 296,
+      "log2_ratio": -0.648
+    },
+    {
+      "id": "positive_law",
+      "concept": "Positive Law",
+      "women_per_1000": 1.109,
+      "men_per_1000": 5.458,
+      "women_books": 6,
+      "men_books": 50,
+      "women_hits": 16,
+      "men_hits": 402,
+      "log2_ratio": -2.299
+    },
+    {
+      "id": "hypochondriack_distemper",
+      "concept": "Hypochondriack Distemper",
+      "women_per_1000": 3.256,
+      "men_per_1000": 3.191,
+      "women_books": 19,
+      "men_books": 61,
+      "women_hits": 47,
+      "men_hits": 235,
+      "log2_ratio": 0.029
+    },
+    {
+      "id": "association_of_idea",
+      "concept": "Association of Idea",
+      "women_per_1000": 1.039,
+      "men_per_1000": 5.309,
+      "women_books": 3,
+      "men_books": 52,
+      "women_hits": 15,
+      "men_hits": 391,
+      "log2_ratio": -2.353
+    },
+    {
+      "id": "subordination",
+      "concept": "Subordination",
+      "women_per_1000": 1.178,
+      "men_per_1000": 5.051,
+      "women_books": 7,
+      "men_books": 72,
+      "women_hits": 17,
+      "men_hits": 372,
+      "log2_ratio": -2.1
+    },
+    {
+      "id": "cartesian_philosophy",
+      "concept": "Cartesian Philosophy",
+      "women_per_1000": 2.979,
+      "men_per_1000": 2.688,
+      "women_books": 8,
+      "men_books": 53,
+      "women_hits": 43,
+      "men_hits": 198,
+      "log2_ratio": 0.148
+    },
+    {
+      "id": "stoic_fate",
+      "concept": "Stoic Fate",
+      "women_per_1000": 1.455,
+      "men_per_1000": 4.073,
+      "women_books": 12,
+      "men_books": 53,
+      "women_hits": 21,
+      "men_hits": 300,
+      "log2_ratio": -1.485
+    },
+    {
+      "id": "moral_evil",
+      "concept": "Moral Evil",
+      "women_per_1000": 0.624,
+      "men_per_1000": 4.739,
+      "women_books": 2,
+      "men_books": 41,
+      "women_hits": 9,
+      "men_hits": 349,
+      "log2_ratio": -2.925
+    },
+    {
+      "id": "natural_affection",
+      "concept": "Natural Affection",
+      "women_per_1000": 0.416,
+      "men_per_1000": 4.236,
+      "women_books": 5,
+      "men_books": 38,
+      "women_hits": 6,
+      "men_hits": 312,
+      "log2_ratio": -3.348
+    },
+    {
+      "id": "toleration",
+      "concept": "Toleration",
+      "women_per_1000": 2.217,
+      "men_per_1000": 2.308,
+      "women_books": 9,
+      "men_books": 37,
+      "women_hits": 32,
+      "men_hits": 170,
+      "log2_ratio": -0.058
+    },
+    {
+      "id": "syllogistic_method",
+      "concept": "Syllogistic Method",
+      "women_per_1000": 0.831,
+      "men_per_1000": 3.625,
+      "women_books": 7,
+      "men_books": 48,
+      "women_hits": 12,
+      "men_hits": 267,
+      "log2_ratio": -2.125
+    },
+    {
+      "id": "stoic_apathy",
+      "concept": "Stoic Apathy",
+      "women_per_1000": 1.524,
+      "men_per_1000": 2.784,
+      "women_books": 15,
+      "men_books": 57,
+      "women_hits": 22,
+      "men_hits": 205,
+      "log2_ratio": -0.869
+    },
+    {
+      "id": "moral_world",
+      "concept": "Moral World",
+      "women_per_1000": 0.208,
+      "men_per_1000": 3.924,
+      "women_books": 3,
+      "men_books": 42,
+      "women_hits": 3,
+      "men_hits": 289,
+      "log2_ratio": -4.238
+    },
+    {
+      "id": "emulation",
+      "concept": "Emulation",
+      "women_per_1000": 2.009,
+      "men_per_1000": 1.792,
+      "women_books": 13,
+      "men_books": 47,
+      "women_hits": 29,
+      "men_hits": 132,
+      "log2_ratio": 0.165
+    },
+    {
+      "id": "flattery",
+      "concept": "Flattery",
+      "women_per_1000": 1.663,
+      "men_per_1000": 1.915,
+      "women_books": 11,
+      "men_books": 49,
+      "women_hits": 24,
+      "men_hits": 141,
+      "log2_ratio": -0.204
+    },
+    {
+      "id": "syllogism",
+      "concept": "Syllogism",
+      "women_per_1000": 0.485,
+      "men_per_1000": 3.055,
+      "women_books": 6,
+      "men_books": 34,
+      "women_hits": 7,
+      "men_hits": 225,
+      "log2_ratio": -2.655
+    },
+    {
+      "id": "natural_evil",
+      "concept": "Natural Evil",
+      "women_per_1000": 0.208,
+      "men_per_1000": 3.123,
+      "women_books": 2,
+      "men_books": 30,
+      "women_hits": 3,
+      "men_hits": 230,
+      "log2_ratio": -3.908
+    },
+    {
+      "id": "seneca_reference",
+      "concept": "Seneca Reference",
+      "women_per_1000": 1.316,
+      "men_per_1000": 2.01,
+      "women_books": 10,
+      "men_books": 46,
+      "women_hits": 19,
+      "men_hits": 148,
+      "log2_ratio": -0.611
+    },
+    {
+      "id": "quaker_light",
+      "concept": "Quaker Light",
+      "women_per_1000": 0.485,
+      "men_per_1000": 2.838,
+      "women_books": 6,
+      "men_books": 17,
+      "women_hits": 7,
+      "men_hits": 209,
+      "log2_ratio": -2.549
+    },
+    {
+      "id": "sociability",
+      "concept": "Sociability",
+      "women_per_1000": 1.109,
+      "men_per_1000": 2.2,
+      "women_books": 10,
+      "men_books": 47,
+      "women_hits": 16,
+      "men_hits": 162,
+      "log2_ratio": -0.988
+    },
+    {
+      "id": "self_government",
+      "concept": "Self-Government",
+      "women_per_1000": 1.178,
+      "men_per_1000": 2.091,
+      "women_books": 9,
+      "men_books": 31,
+      "women_hits": 17,
+      "men_hits": 154,
+      "log2_ratio": -0.828
+    },
+    {
+      "id": "lipsius_citation",
+      "concept": "Lipsius Citation",
+      "women_per_1000": 1.316,
+      "men_per_1000": 1.942,
+      "women_books": 10,
+      "men_books": 46,
+      "women_hits": 19,
+      "men_hits": 143,
+      "log2_ratio": -0.561
+    },
+    {
+      "id": "seneca",
+      "concept": "Seneca",
+      "women_per_1000": 1.316,
+      "men_per_1000": 1.928,
+      "women_books": 10,
+      "men_books": 46,
+      "women_hits": 19,
+      "men_hits": 142,
+      "log2_ratio": -0.551
+    },
+    {
+      "id": "chain_of_being",
+      "concept": "Chain of Being",
+      "women_per_1000": 0.901,
+      "men_per_1000": 2.254,
+      "women_books": 6,
+      "men_books": 53,
+      "women_hits": 13,
+      "men_hits": 166,
+      "log2_ratio": -1.323
+    },
+    {
+      "id": "divine_light",
+      "concept": "Divine Light",
+      "women_per_1000": 0.693,
+      "men_per_1000": 2.43,
+      "women_books": 8,
+      "men_books": 18,
+      "women_hits": 10,
+      "men_hits": 179,
+      "log2_ratio": -1.81
+    },
+    {
+      "id": "moral_beauty",
+      "concept": "Moral Beauty",
+      "women_per_1000": 0.416,
+      "men_per_1000": 2.702,
+      "women_books": 5,
+      "men_books": 33,
+      "women_hits": 6,
+      "men_hits": 199,
+      "log2_ratio": -2.699
+    },
+    {
+      "id": "eternal_morality",
+      "concept": "Eternal Morality",
+      "women_per_1000": 0.346,
+      "men_per_1000": 2.607,
+      "women_books": 3,
+      "men_books": 25,
+      "women_hits": 5,
+      "men_hits": 192,
+      "log2_ratio": -2.914
+    },
+    {
+      "id": "probationary_state",
+      "concept": "Probationary State",
+      "women_per_1000": 1.178,
+      "men_per_1000": 1.616,
+      "women_books": 11,
+      "men_books": 29,
+      "women_hits": 17,
+      "men_hits": 119,
+      "log2_ratio": -0.456
+    },
+    {
+      "id": "self_moving_power",
+      "concept": "Self-Moving Power",
+      "women_per_1000": 0.139,
+      "men_per_1000": 2.172,
+      "women_books": 1,
+      "men_books": 27,
+      "women_hits": 2,
+      "men_hits": 160,
+      "log2_ratio": -3.966
+    },
+    {
+      "id": "self_preservation",
+      "concept": "Self-Preservation",
+      "women_per_1000": 0.97,
+      "men_per_1000": 1.236,
+      "women_books": 7,
+      "men_books": 35,
+      "women_hits": 14,
+      "men_hits": 91,
+      "log2_ratio": -0.35
+    },
+    {
+      "id": "war",
+      "concept": "War",
+      "women_per_1000": 0.0,
+      "men_per_1000": 2.172,
+      "women_books": 0,
+      "men_books": 13,
+      "women_hits": 0,
+      "men_hits": 160,
+      "log2_ratio": null
+    },
+    {
+      "id": "being_itself",
+      "concept": "Being Itself",
+      "women_per_1000": 0.554,
+      "men_per_1000": 1.548,
+      "women_books": 7,
+      "men_books": 33,
+      "women_hits": 8,
+      "men_hits": 114,
+      "log2_ratio": -1.482
+    },
+    {
+      "id": "reason_and_faith",
+      "concept": "Reason and Faith",
+      "women_per_1000": 1.039,
+      "men_per_1000": 0.842,
+      "women_books": 11,
+      "men_books": 32,
+      "women_hits": 15,
+      "men_hits": 62,
+      "log2_ratio": 0.303
+    },
+    {
+      "id": "perfect_right",
+      "concept": "Perfect Right",
+      "women_per_1000": 0.0,
+      "men_per_1000": 1.806,
+      "women_books": 0,
+      "men_books": 11,
+      "women_hits": 0,
+      "men_hits": 133,
+      "log2_ratio": null
+    },
+    {
+      "id": "ideal_world",
+      "concept": "Ideal World",
+      "women_per_1000": 0.831,
+      "men_per_1000": 0.95,
+      "women_books": 5,
+      "men_books": 16,
+      "women_hits": 12,
+      "men_hits": 70,
+      "log2_ratio": -0.193
+    },
+    {
+      "id": "civil_liberty",
+      "concept": "Civil Liberty",
+      "women_per_1000": 0.0,
+      "men_per_1000": 1.738,
+      "women_books": 0,
+      "men_books": 12,
+      "women_hits": 0,
+      "men_hits": 128,
+      "log2_ratio": null
+    },
+    {
+      "id": "self_knowledge",
+      "concept": "Self-Knowledge",
+      "women_per_1000": 0.485,
+      "men_per_1000": 1.059,
+      "women_books": 7,
+      "men_books": 14,
+      "women_hits": 7,
+      "men_hits": 78,
+      "log2_ratio": -1.127
+    },
+    {
+      "id": "preferred_indifferent",
+      "concept": "Preferred Indifferent",
+      "women_per_1000": 0.97,
+      "men_per_1000": 0.434,
+      "women_books": 8,
+      "men_books": 17,
+      "women_hits": 14,
+      "men_hits": 32,
+      "log2_ratio": 1.16
+    },
+    {
+      "id": "immaterial_soul",
+      "concept": "Immaterial Soul",
+      "women_per_1000": 0.693,
+      "men_per_1000": 0.652,
+      "women_books": 3,
+      "men_books": 24,
+      "women_hits": 10,
+      "men_hits": 48,
+      "log2_ratio": 0.088
+    },
+    {
+      "id": "divine_legislation",
+      "concept": "Divine Legation",
+      "women_per_1000": 0.693,
+      "men_per_1000": 0.638,
+      "women_books": 2,
+      "men_books": 15,
+      "women_hits": 10,
+      "men_hits": 47,
+      "log2_ratio": 0.119
+    },
+    {
+      "id": "disinterested_love",
+      "concept": "Disinterested Love",
+      "women_per_1000": 0.624,
+      "men_per_1000": 0.516,
+      "women_books": 2,
+      "men_books": 16,
+      "women_hits": 9,
+      "men_hits": 38,
+      "log2_ratio": 0.274
+    },
+    {
+      "id": "ruling_passion",
+      "concept": "Ruling Passion",
+      "women_per_1000": 0.624,
+      "men_per_1000": 0.502,
+      "women_books": 8,
+      "men_books": 13,
+      "women_hits": 9,
+      "men_hits": 37,
+      "log2_ratio": 0.314
+    },
+    {
+      "id": "soliloquy",
+      "concept": "Soliloquy",
+      "women_per_1000": 0.0,
+      "men_per_1000": 1.046,
+      "women_books": 0,
+      "men_books": 20,
+      "women_hits": 0,
+      "men_hits": 77,
+      "log2_ratio": null
+    },
+    {
+      "id": "civil_subjection",
+      "concept": "Civil Subjection",
+      "women_per_1000": 0.0,
+      "men_per_1000": 1.032,
+      "women_books": 0,
+      "men_books": 8,
+      "women_hits": 0,
+      "men_hits": 76,
+      "log2_ratio": null
+    },
+    {
+      "id": "prescience",
+      "concept": "Prescience",
+      "women_per_1000": 0.139,
+      "men_per_1000": 0.76,
+      "women_books": 2,
+      "men_books": 26,
+      "women_hits": 2,
+      "men_hits": 56,
+      "log2_ratio": -2.451
+    },
+    {
+      "id": "double_doctrine",
+      "concept": "Double Doctrine",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.706,
+      "women_books": 0,
+      "men_books": 3,
+      "women_hits": 0,
+      "men_hits": 52,
+      "log2_ratio": null
+    },
+    {
+      "id": "improvement_of_mind",
+      "concept": "Improvement of Mind",
+      "women_per_1000": 0.139,
+      "men_per_1000": 0.53,
+      "women_books": 1,
+      "men_books": 16,
+      "women_hits": 2,
+      "men_hits": 39,
+      "log2_ratio": -1.931
+    },
+    {
+      "id": "parental_authority",
+      "concept": "Parental Authority",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.652,
+      "women_books": 0,
+      "men_books": 8,
+      "women_hits": 0,
+      "men_hits": 48,
+      "log2_ratio": null
+    },
+    {
+      "id": "self_command",
+      "concept": "Self-Command",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.638,
+      "women_books": 0,
+      "men_books": 13,
+      "women_hits": 0,
+      "men_hits": 47,
+      "log2_ratio": null
+    },
+    {
+      "id": "paternal_authority",
+      "concept": "Paternal Authority",
+      "women_per_1000": 0.069,
+      "men_per_1000": 0.53,
+      "women_books": 1,
+      "men_books": 12,
+      "women_hits": 1,
+      "men_hits": 39,
+      "log2_ratio": -2.941
+    },
+    {
+      "id": "self_examination",
+      "concept": "Self-Examination",
+      "women_per_1000": 0.208,
+      "men_per_1000": 0.38,
+      "women_books": 3,
+      "men_books": 10,
+      "women_hits": 3,
+      "men_hits": 28,
+      "log2_ratio": -0.869
+    },
+    {
+      "id": "custom_and_education",
+      "concept": "Custom and Education",
+      "women_per_1000": 0.277,
+      "men_per_1000": 0.272,
+      "women_books": 4,
+      "men_books": 16,
+      "women_hits": 4,
+      "men_hits": 20,
+      "log2_ratio": 0.026
+    },
+    {
+      "id": "calm_desire",
+      "concept": "Calm Desire",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.53,
+      "women_books": 0,
+      "men_books": 12,
+      "women_hits": 0,
+      "men_hits": 39,
+      "log2_ratio": null
+    },
+    {
+      "id": "private_war",
+      "concept": "Private War",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.462,
+      "women_books": 0,
+      "men_books": 6,
+      "women_hits": 0,
+      "men_hits": 34,
+      "log2_ratio": null
+    },
+    {
+      "id": "pulchritude",
+      "concept": "Pulchritude",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.421,
+      "women_books": 0,
+      "men_books": 8,
+      "women_hits": 0,
+      "men_hits": 31,
+      "log2_ratio": null
+    },
+    {
+      "id": "degrees_of_evidence",
+      "concept": "Degrees of Evidence",
+      "women_per_1000": 0.069,
+      "men_per_1000": 0.312,
+      "women_books": 1,
+      "men_books": 14,
+      "women_hits": 1,
+      "men_hits": 23,
+      "log2_ratio": -2.177
+    },
+    {
+      "id": "scale_of_being",
+      "concept": "Scale of Being",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.353,
+      "women_books": 0,
+      "men_books": 17,
+      "women_hits": 0,
+      "men_hits": 26,
+      "log2_ratio": null
+    },
+    {
+      "id": "coverture",
+      "concept": "Coverture",
+      "women_per_1000": 0.069,
+      "men_per_1000": 0.027,
+      "women_books": 1,
+      "men_books": 2,
+      "women_hits": 1,
+      "men_hits": 2,
+      "log2_ratio": 1.354
+    },
+    {
+      "id": "education_of_women",
+      "concept": "Education of Women",
+      "women_per_1000": 0.069,
+      "men_per_1000": 0.0,
+      "women_books": 1,
+      "men_books": 0,
+      "women_hits": 1,
+      "men_hits": 0,
+      "log2_ratio": null
+    },
+    {
+      "id": "limitation_of_reason",
+      "concept": "Limitation of Reason",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.068,
+      "women_books": 0,
+      "men_books": 3,
+      "women_hits": 0,
+      "men_hits": 5,
+      "log2_ratio": null
+    },
+    {
+      "id": "government_of_passion",
+      "concept": "Government of Passion",
+      "women_per_1000": 0.0,
+      "men_per_1000": 0.054,
+      "women_books": 0,
+      "men_books": 4,
+      "women_hits": 0,
+      "men_hits": 4,
+      "log2_ratio": null
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# JSONL Schemas — Concept Maps
+# JSONL Schemas — concept_maps
 
 ## Per-Agent Raw Output: `raw/agent-{NN}.jsonl`
 One JSON object per line, each line is a **concept node**. Schema:

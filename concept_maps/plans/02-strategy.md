@@ -23,6 +23,6 @@
 ## Risk register
 | Risk | Mitigation |
 |---|---|
-| LAN firewall blocks 8788 | Verify curl on 10.20.113.88:8788; if blocked and no sudo → fall back to port already proven open? (none known) → document + try 8899/7331/9090 |
+| LAN firewall blocks 8788 | Verify curl on <host>:8788; if blocked and no sudo → fall back to port already proven open? (none known) → document + try 8899/7331/9090 |
 | Server dies on reboot | start.sh + crontab @reboot + README instructions |
 | 1107 edges visual noise | low base opacity, relation-colored only on highlight, importance slider |

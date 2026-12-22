@@ -58,7 +58,8 @@ const Chat = (function () {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(d.error || `HTTP ${r.status}`), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(d.error || `HTTP ${r.status}`),
+      { status: r.status, hint: d.hint, detail: d.detail, payload: d });
     return d;
   }
 
@@ -132,7 +133,7 @@ const Chat = (function () {
         <form id="ch-auth-form" autocomplete="on">
           ${authMode === "register" ? `
             <label>Username<input name="username" required minlength="3" maxlength="32"
-              pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username"></label>
+              pattern="[A-Za-z0-9._\\-]{3,32}" autocomplete="username"></label>
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
             <label>Display name <span class="opt">optional</span><input name="display_name" autocomplete="name"></label>
             <label>Password <span class="opt">at least 8 characters</span>
@@ -279,6 +280,7 @@ const Chat = (function () {
     renderSessions();
     renderContext();
     renderThread();
+    paintModelChip();
   }
 
   function renderSessions() {
@@ -785,12 +787,36 @@ const Chat = (function () {
      wrapper with a regex on the literal opening tag, which stopped matching
      once the tag carried a data-mi, quietly nesting a second ch-asst inside
      the first on every token. */
+  /* What the model is doing while nothing is arriving; empty once text is
+     flowing, because then there is nothing to explain. */
+  function waitingText(m) {
+    if (!m || !m._live) return "";
+    const ev = m._ev || { kind: "sent", at: m._t0 || Date.now() };
+    const idle = (Date.now() - ev.at) / 1000;
+    const flowing = ev.kind === "reasoning" || ev.kind === "content" || ev.kind === "check";
+    if (idle < (flowing ? 6 : 3)) return "";
+    const secs = Math.round(idle);
+    if (ev.kind === "tool_call" || ev.kind === "tool_result")
+      return `Waiting for the model to read what the tools returned · ${secs} s`;
+    if (ev.kind === "phase" && m._phase === "verify")
+      return `Waiting for the model to begin checking its answer · ${secs} s`;
+    if (ev.kind === "start" || ev.kind === "sent" || ev.kind === "phase") {
+      const tok = (m._meta && m._meta.approx_prompt_tokens) || 0;
+      return tok >= 20000
+        ? `Reading ${Math.round(tok / 1000)}K tokens of attached context before the first word. ` +
+          `A large attachment can take a minute or two · ${secs} s`
+        : `Waiting for the model · ${secs} s`;
+    }
+    return `Waiting for the model · ${secs} s`;
+  }
+
   function asstBodyHTML(m, checked, hasR) {
     if (checked === undefined) {
       const hasC = (m.check || "").trim().length > 0;
       checked = m._checked || (hasC ? (/VERDICT:\s*revised/i.test(m.check) ? "revised" : "stands") : null);
     }
     if (hasR === undefined) hasR = (m.reasoning || "").trim().length > 0;
+    const wt = waitingText(m);
     return `
       ${m.no_tools ? `<div class="ch-msg err ch-notools">This answer was written
         <b>without the corpus tools</b> — the endpoint had tool calling switched off, so nothing
@@ -803,6 +829,7 @@ const Chat = (function () {
           <div class="ch-reason-body">${esc(m.reasoning)}</div>
         </details>` : ""}
       ${m._phase === "verify" && m._live ? `<div class="ch-checking">checking its own answer&#8230;</div>` : ""}
+      ${m._live ? `<div class="ch-checking" id="ch-waiting"${wt ? "" : ' style="display:none"'}>${esc(wt)}</div>` : ""}
       ${checked ? checkHTML(m, checked) : ""}
       <div class="ch-answer">${linkMarkers(mdish(m.content || ""), m.sources)}</div>
       ${sourcesHTML(m)}
@@ -1599,6 +1626,8 @@ const Chat = (function () {
             <p>Attach what the model should read — a book, a range of pages, a concept with its
               relations, a passage, or a whole search — then ask. Answers are grounded in what you
               attached and cited from it.</p>
+            <p class="ch-empty-model">Answering with <b id="ch-empty-model-name">the deployment's model</b>.
+              <button id="ch-empty-model-btn" class="ch-ghost sm">⚙ change model or add an API</button></p>
           </div>`}
       </div>
       <div class="ch-opts">
@@ -1643,6 +1672,8 @@ const Chat = (function () {
     applyDetails(body);
     watchScroll();
     wireCites(body);
+    const mbtn = $("ch-empty-model-btn");
+    if (mbtn) mbtn.onclick = () => renderModelSettings();
     body.querySelectorAll(".dbt-resume").forEach(b => {
       b.onclick = () => { b.disabled = true; runDebate({ debate_id: b.dataset.did }); };
     });
@@ -1739,9 +1770,20 @@ const Chat = (function () {
 
     cur.messages.push({ role: "user", content: text });
     const live = { role: "assistant", content: "", reasoning: "", check: "", tools: [],
-                   sources: [], _live: true, _dk: "live" };
+                   sources: [], _live: true, _dk: "live", _t0: Date.now(), _ev: null };
     cur.messages.push(live);
     renderThread();
+    // The model can be silent for a minute or more before its first word: it
+    // reads the whole prompt first, and an attached book is tens of thousands
+    // of tokens. Until something arrives the message was an empty box, which
+    // reads as "broken". This keeps a line with a running clock instead.
+    const waitTimer = setInterval(() => {
+      const el = $("ch-waiting");
+      if (!el) return;
+      const t = waitingText(live);
+      el.textContent = t;
+      el.style.display = t ? "" : "none";
+    }, 1000);
     // renderThread rebuilds the composer, so the button is switched after it
     setSendButton("stop");
     refreshCtxMeter();
@@ -1802,6 +1844,7 @@ const Chat = (function () {
           if (!line.startsWith("data:")) continue;
           let d;
           try { d = JSON.parse(line.slice(5)); } catch { continue; }
+          live._ev = { kind: d.type, at: Date.now() };
           if (d.type === "reasoning") live.reasoning += d.text;
           else if (d.type === "content") live.content += d.text;
           else if (d.type === "check") live.check = (live.check || "") + d.text;
@@ -1839,6 +1882,7 @@ const Chat = (function () {
         : `\n\n_(${err.message})_`;
       paint();
     }
+    clearInterval(waitTimer);
     streaming = false;
     abortRun = null;
     live._live = false;
@@ -1848,10 +1892,18 @@ const Chat = (function () {
     // The thinking is worth watching while it happens and worth getting out of
     // the way once it has: an eight-thousand-character reasoning panel left
     // open pushes the answer off the screen entirely.
-    openState.set("live:reason", false);
-    openState.set("live:trace", false);
     setSendButton("send");
     await loadSessions();
+    // Closed here, after a round trip, not before it. The last repaint inserts
+    // the panels with `open`, and the browser reports that as a toggle event a
+    // moment later, which writes "open" back over anything set synchronously.
+    // renderThread also re-keys the live message as a stored one
+    // ("s<id>:mi<n>") and the saved message is drawn under that key, so it is
+    // that key to close, not just "live".
+    for (const k of new Set([live._dk, "live"])) {
+      openState.set(k + ":reason", false);
+      openState.set(k + ":trace", false);
+    }
     if (cur) await loadSession(cur.session.id);
   }
 
@@ -2061,8 +2113,111 @@ const Chat = (function () {
      can point them at their own OpenAI-compatible endpoint instead — their
      key, their model, their quota — and nothing is switched on until it has
      actually answered a request, because a stored key is not a working key. */
-  async function renderProvider() {
-    const host = $("ch-provider");
+  /* A real combobox. <datalist> has no search box and behaves differently in
+     every engine; a <select> cannot hold a value the list does not contain.
+     This gives a list you can type through and still accepts an id or URL the
+     endpoint never advertised. */
+  function wireCombo(c) {
+    const pop = $(c.pop), list = $(c.list), search = $(c.search);
+    const btn = $(c.btn), label = $(c.val), input = $(c.input);
+    if (!pop || !list || !search || !btn || !label || !input) return null;
+    let opts = [], active = -1;
+
+    const norm = (s) => String(s || "").trim().replace(/\/+$/, "").toLowerCase();
+    function rows() {
+      const q = search.value.trim().toLowerCase();
+      return q ? opts.filter(o => c.match(o, q)) : opts.slice();
+    }
+    function typedFree() {
+      const t = search.value.trim();
+      return !!(c.freeText && t && !opts.some(o => norm(c.value(o)) === norm(t)));
+    }
+    function paint() {
+      const rs = rows();
+      const free = typedFree();
+      const n = rs.length + (free ? 1 : 0);
+      if (active >= n) active = -1;
+      list.innerHTML = rs.map((o, i) =>
+        `<button type="button" class="ch-combo-opt${i === active ? " on" : ""}" data-i="${i}">${c.render(o)}</button>`
+      ).join("") || (free ? "" : `<div class="ch-combo-none">nothing matches</div>`);
+      if (free) {
+        list.insertAdjacentHTML("beforeend",
+          `<button type="button" class="ch-combo-opt ch-combo-free${active === rs.length ? " on" : ""}" data-free="1">use &ldquo;${esc(search.value.trim())}&rdquo;</button>`);
+      }
+      list.querySelectorAll(".ch-combo-opt").forEach(b => {
+        // mousedown, not click: the search field must not blur before the pick
+        b.onmousedown = (e) => {
+          e.preventDefault();
+          choose(b.dataset.free ? search.value.trim() : c.value(rs[+b.dataset.i]));
+        };
+      });
+    }
+    function choose(v) {
+      input.value = v || "";
+      label.textContent = v || c.placeholder;
+      label.classList.toggle("ph", !v);
+      close();
+      if (c.onPick) c.onPick(v);
+    }
+    function place() {
+      const r = btn.getBoundingClientRect();
+      pop.style.left = r.left + "px";
+      pop.style.width = r.width + "px";
+      // open downward; flip above the trigger when the list would run off-screen
+      const h = pop.offsetHeight || 300;
+      const roomBelow = window.innerHeight - r.bottom - 10;
+      pop.style.top = (roomBelow < h && r.top > h + 10 ? r.top - h - 4 : r.bottom + 4) + "px";
+    }
+    function open() {
+      pop.classList.remove("hidden");
+      search.value = ""; active = -1;
+      paint();
+      place();                 // after paint, so the height it opens to is known
+      search.focus();
+      // a fixed popover must not outlive the box it was anchored to
+      window.addEventListener("resize", close);
+      const sc = $("chat-body");
+      if (sc) sc.addEventListener("scroll", close);
+    }
+    function close() {
+      pop.classList.add("hidden");
+      window.removeEventListener("resize", close);
+      const sc = $("chat-body");
+      if (sc) sc.removeEventListener("scroll", close);
+    }
+
+    btn.onclick = (e) => { e.preventDefault(); pop.classList.contains("hidden") ? open() : close(); };
+    search.oninput = () => { active = -1; paint(); };
+    search.onkeydown = (e) => {
+      const rs = rows();
+      const n = rs.length + (typedFree() ? 1 : 0);
+      if (e.key === "ArrowDown") { active = n ? (active + 1) % n : -1; paint(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { active = n ? (active - 1 + n) % n : -1; paint(); e.preventDefault(); }
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        if (active >= 0 && active < rs.length) choose(c.value(rs[active]));
+        else if (typedFree()) choose(search.value.trim());
+        else if (rs.length === 1) choose(c.value(rs[0]));
+      } else if (e.key === "Escape") { close(); }
+    };
+    document.addEventListener("mousedown", (e) => {
+      if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !btn.contains(e.target)) close();
+    });
+
+    return {
+      setOptions(rows_) { opts = rows_ || []; paint(); },
+      setValue(v) {
+        input.value = v || "";
+        label.textContent = v || c.placeholder;
+        label.classList.toggle("ph", !v);
+      },
+      getValue() { return input.value; },
+      close,
+    };
+  }
+
+  async function renderProvider(host) {
+    host = host || $("ch-provider");
     if (!host) return;
     let d;
     try {
@@ -2091,18 +2246,59 @@ const Chat = (function () {
              refuse &#8212; but the setting is stale and worth correcting in <code>.env</code>.</div>`
         : ""}
       <form id="ch-prov-form">
-        <label>Endpoint <span class="opt">any OpenAI-compatible base URL</span>
-          <input name="base_url" placeholder="https://api.openai.com/v1"
-            value="${esc(pr.base_url || "")}"></label>
-        <label>Model
-          <input name="model" placeholder="gpt-4o-mini" value="${esc(pr.model || "")}"></label>
-        <label>API key ${pr.has_key ? `<span class="opt">stored as ${esc(pr.api_key)} — leave blank to keep it</span>`
-          : `<span class="opt">kept on this server, never shown again</span>`}
-          <input name="api_key" type="password" autocomplete="off" placeholder="sk-&#8230;"></label>
-        <label class="ch-toggle"><input type="checkbox" name="enabled" ${on ? "checked" : ""}>
-          <span>use this instead of the deployment's model</span></label>
+        <div class="ch-prov-choice" role="radiogroup" aria-label="Which model answers">
+          <label class="ch-prov-opt${on ? "" : " sel"}">
+            <input type="radio" name="source" value="default"${on ? "" : " checked"}>
+            <span><b>${esc(dep.model || "the deployment's model")}</b>
+              <em class="ch-prov-badge">default</em>
+              <small>Provided by this deployment. Nothing to set up and no key needed.</small></span>
+          </label>
+          <label class="ch-prov-opt${on ? " sel" : ""}">
+            <input type="radio" name="source" value="own"${on ? " checked" : ""}>
+            <span><b>My own endpoint</b>
+              <small>Your endpoint, model and key &#8212; your quota.</small></span>
+          </label>
+        </div>
+        <div id="ch-prov-own"${on ? "" : " hidden"}>
+        <div class="ch-field-label">Endpoint <span class="opt">pick a known one, or type any OpenAI-compatible base URL</span></div>
+        <div class="ch-combo" id="ch-prov-base-combo">
+          <button type="button" class="ch-combo-btn" id="ch-prov-base-btn">
+            <span class="ch-combo-val ph" id="ch-prov-base-val">choose or type an endpoint</span>
+            <span class="ch-combo-caret">&#9662;</span>
+          </button>
+          <input type="hidden" name="base_url" id="ch-prov-base-input">
+          <div class="ch-combo-pop hidden" id="ch-prov-base-pop">
+            <input type="text" class="ch-combo-search" id="ch-prov-base-search"
+              placeholder="search endpoints, or type a URL&#8230;" autocomplete="off" spellcheck="false">
+            <div class="ch-combo-list" id="ch-prov-base-list"></div>
+          </div>
+        </div>
+
+        <div class="ch-field-label">API key <span class="opt">${pr.has_key
+          ? `a key is stored — leave blank to keep it, or paste another to replace it`
+          : `kept on this server, never shown again`}</span></div>
+        <label><input name="api_key" type="password" autocomplete="off"
+          placeholder="${pr.has_key ? "leave blank to keep the stored key" : "paste your API key"}"></label>
+
+        <div class="ch-field-label">Model <span class="opt">discovered from the endpoint, or type any id</span></div>
+        <div class="ch-combo" id="ch-prov-model-combo">
+          <button type="button" class="ch-combo-btn" id="ch-prov-model-btn">
+            <span class="ch-combo-val ph" id="ch-prov-model-val">choose or type a model</span>
+            <span class="ch-combo-caret">&#9662;</span>
+          </button>
+          <input type="hidden" name="model" id="ch-prov-model-input">
+          <div class="ch-combo-pop hidden" id="ch-prov-model-pop">
+            <input type="text" class="ch-combo-search" id="ch-prov-model-search"
+              placeholder="search models&#8230;" autocomplete="off" spellcheck="false">
+            <div class="ch-combo-list" id="ch-prov-model-list"></div>
+          </div>
+        </div>
+        <div class="ch-prov-models-row">
+          <button type="button" id="ch-prov-models-load" class="mini">&#8635; refresh models</button>
+          <span id="ch-prov-models-status" class="opt"></span>
+        </div>
+        </div>
         <div class="ch-prov-actions">
-          <button type="button" id="ch-prov-test" class="mini">Test it</button>
           <button type="submit" class="ch-primary">Save</button>
         </div>
       </form>
@@ -2110,45 +2306,187 @@ const Chat = (function () {
         ? `<div class="ch-msg ${pr.check_ok ? "ok" : "err"}">${esc(pr.check_note)}</div>` : ""}</div>`;
 
     const form = $("ch-prov-form");
+    let mdeb = null;
+    const normBase = (s) => String(s || "").trim().replace(/\/+$/, "").toLowerCase();
+
+    /* Endpoint: the endpoints people actually use, plus whatever is already
+       saved. Anything else is typed straight into the search box. */
+    const knownBase = [
+      { id: "https://api.synthetic.new/openai/v1", label: "Synthetic" },
+      { id: "https://api.openai.com/v1", label: "OpenAI" },
+      { id: "http://localhost:8000/v1", label: "local vLLM" },
+    ];
+    if (pr.base_url && !knownBase.some(o => normBase(o.id) === normBase(pr.base_url))) {
+      knownBase.unshift({ id: pr.base_url, label: "saved endpoint" });
+    }
+
+    const baseCombo = wireCombo({
+      btn: "ch-prov-base-btn", val: "ch-prov-base-val", input: "ch-prov-base-input",
+      pop: "ch-prov-base-pop", search: "ch-prov-base-search", list: "ch-prov-base-list",
+      placeholder: "choose or type an endpoint", freeText: true,
+      value: o => o.id,
+      match: (o, q) => `${o.label || ""} ${o.id}`.toLowerCase().includes(q),
+      render: o => `<b>${esc(o.label || o.id)}</b><span class="ch-combo-id">${esc(o.id)}</span>`,
+      onPick: () => { clearTimeout(mdeb); mdeb = setTimeout(() => loadModels(true), 150); },
+    });
+    const modelCombo = wireCombo({
+      btn: "ch-prov-model-btn", val: "ch-prov-model-val", input: "ch-prov-model-input",
+      pop: "ch-prov-model-pop", search: "ch-prov-model-search", list: "ch-prov-model-list",
+      placeholder: "choose or type a model", freeText: true,
+      value: o => o.id,
+      match: (o, q) => o.id.toLowerCase().includes(q),
+      render: o => `<b>${esc(o.id)}</b>` + (o.context
+        ? `<span class="ch-combo-note">${Math.round(o.context / 1000)}k context</span>` : ""),
+    });
+    if (baseCombo) { baseCombo.setOptions(knownBase); baseCombo.setValue(pr.base_url || ""); }
+    if (modelCombo) modelCombo.setValue(pr.model || "");
+
     const body = () => {
-      const fd = Object.fromEntries(new FormData(form).entries());
-      return { base_url: fd.base_url || "", model: fd.model || "",
-               api_key: fd.api_key || "", enabled: !!fd.enabled };
+      const fd = new FormData(form);
+      return {
+        base_url: baseCombo ? baseCombo.getValue() : (fd.get("base_url") || ""),
+        model: modelCombo ? modelCombo.getValue() : (fd.get("model") || ""),
+        api_key: fd.get("api_key") || "",
+        enabled: fd.get("source") === "own",
+      };
     };
-    $("ch-prov-test").onclick = async () => {
-      const btn = $("ch-prov-test");
-      btn.disabled = true; btn.textContent = "testing\u2026";
-      $("ch-prov-result").innerHTML = `<p class="hint">calling the endpoint&#8230;</p>`;
-      try {
-        const r = (await api("/auth/provider/test", body())).result || {};
-        $("ch-prov-result").innerHTML = r.ok
-          ? `<div class="ch-msg ok">
-               <b>It works.</b> ${esc(r.model || "")} replied ${esc(JSON.stringify(r.reply || ""))}
-               in ${r.took_ms}ms.<br>
-               ${r.prompt_tokens != null ? `${r.prompt_tokens} prompt / ${r.completion_tokens} completion tokens · ` : ""}
-               finish: ${esc(r.finish_reason || "?")}<br>
-               ${r.supports_tools
-                 ? "Tool calling works, so answers will carry citations."
-                 : `<b>But tool calling did not work.</b> ${esc(r.note || "")}
-                    Answers from this model may have no citations.`}
-             </div>`
-          : `<div class="ch-msg err"><b>It did not work.</b> ${esc(r.error || "unknown error")}
-               ${r.hint ? `<br>${esc(r.hint)}` : ""}</div>`;
-      } catch (e) {
-        $("ch-prov-result").innerHTML = `<div class="ch-msg err">${esc(e.message)}</div>`;
+
+    /* Which model answers: the deployment's (the default) or the reader's own.
+       The endpoint fields only matter for the second, so they stay out of the
+       way until it is chosen. Choosing the default and saving switches a stored
+       endpoint off without discarding it. */
+    const ownBox = $("ch-prov-own");
+    form.querySelectorAll('input[name="source"]').forEach(r => r.addEventListener("change", () => {
+      const own = form.elements.source.value === "own";
+      if (ownBox) ownBox.hidden = !own;
+      form.querySelectorAll(".ch-prov-opt").forEach(l =>
+        l.classList.toggle("sel", l.querySelector("input").checked));
+      if (own) loadModels(true);
+    }));
+
+    /* Model discovery, feeding the combobox. Fetched on open, on demand, and
+       whenever the endpoint settles. */
+    const mstat = $("ch-prov-models-status");
+    const mload = $("ch-prov-models-load");
+    async function loadModels(auto) {
+      if (!mstat || !modelCombo) return;
+      if (!body().base_url) {
+        modelCombo.setOptions([]);
+        mstat.textContent = "choose an endpoint to list its models";
+        return;
       }
-      btn.disabled = false; btn.textContent = "Test it";
-    };
+      if (mload) { mload.disabled = true; mload.textContent = "\u2026"; }
+      mstat.textContent = auto ? "finding the models this endpoint serves\u2026" : "\u2026";
+      try {
+        const r = (await api("/auth/provider/models", body())).result || {};
+        if (!r.ok) {
+          modelCombo.setOptions([]);
+          mstat.textContent = r.hint ? `${r.error} \u2014 ${r.hint}` : (r.error || "could not list models");
+          return;
+        }
+        modelCombo.setOptions(r.models || []);
+        mstat.textContent = `${r.models.length} model${r.models.length === 1 ? "" : "s"} \u2014 open the list to search`;
+      } catch (e) {
+        mstat.textContent = e.message;
+      } finally {
+        if (mload) { mload.disabled = false; mload.innerHTML = "&#8635; refresh models"; }
+      }
+    }
+    if (mload) mload.onclick = () => loadModels(false);
+    // Re-fetch when the key changes too. Several endpoints need a key to list
+    // their models, and the key is usually pasted after the endpoint is picked —
+    // without this the list is fetched too early and never recovers.
+    const keyInput = form.api_key;
+    if (keyInput) keyInput.addEventListener("input", () => {
+      clearTimeout(mdeb);
+      mdeb = setTimeout(() => loadModels(true), 500);
+    });
+    loadModels(true);
     form.onsubmit = async (e) => {
       e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = "saving\u2026"; }
       try {
-        await api("/auth/provider", body());
-        await renderProvider();
-        flash("Model settings saved");
+        const saved = await api("/auth/provider", body());
+        await renderProvider(host);       // re-render so "Currently using" is the new model
+        const sp = (saved && saved.provider) || {};
+        flash(sp.enabled
+          ? `Saved — Ask and Debate now use ${sp.model}`
+          : `Saved — Ask and Debate use the default, ${dep.model || "the deployment's model"}`);
       } catch (err) {
-        $("ch-prov-result").innerHTML = `<div class="ch-msg err">${esc(err.message)}</div>`;
+        const extra = [err.detail, err.hint].filter(Boolean).map(esc).join(" \u2014 ");
+        const res = $("ch-prov-result");
+        if (res) res.innerHTML = `<div class="ch-msg err">${esc(err.message)}${extra ? `<br><span class="opt">${extra}</span>` : ""}</div>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Save"; }
+        // Whatever happened, the chat bar must show which model is really in
+        // use rather than the one the reader hoped they had just selected.
+        paintModelChip();
       }
     };
+  }
+
+  /* --------------------------------------------- model & API, front and centre
+
+     The endpoint form used to exist only as a subsection beneath the password
+     form under "Your account", reachable from the app-bar chip. That is why it
+     read as missing: a reader looking for how to plug in an API looks in the
+     chat, finds only × and Debate, and concludes there is nothing. It is now a
+     button in the chat bar, on its own screen, with the live model named on it. */
+  function renderModelSettings() {
+    $("chat-body").innerHTML = `
+      <div class="ch-auth ch-model-screen">
+        <h2>Model &amp; API settings</h2>
+        <p class="ch-auth-sub">Ask and Debate use this deployment's model unless you choose otherwise. To use
+          your own, point them at any OpenAI-compatible endpoint: give the base URL, the model name and the
+          key &#8212; your endpoint, your model, your quota. The key is kept against your account and never
+          shown again.</p>
+        <div id="ch-provider" class="ch-prov"><p class="hint">loading model settings&#8230;</p></div>
+        <div class="ch-auth-alt">
+          <button id="ch-model-back">Back to the conversation</button>
+          <button id="ch-model-acct">Account settings</button>
+        </div>
+      </div>`;
+    renderProvider();
+    $("ch-model-back").onclick = () => render();
+    $("ch-model-acct").onclick = () => renderAccount();
+  }
+
+  async function openModelSettings() {
+    if (debating) { flash("Let the debate finish or pause before changing the model"); return; }
+    await open();
+    if (!user) return;          // open() showed the sign-in form instead
+    renderModelSettings();
+  }
+
+  /* The button names the model in use, so "which API is answering?" is legible
+     without opening anything. Cheap: piggy-backed on the same call the panel
+     makes, and skipped until there is an account to ask about. */
+  async function paintModelChip() {
+    const btn = $("chat-model");
+    const nameEl = $("ch-empty-model-name");
+    const paint = (label, own, title) => {
+      if (btn) {
+        btn.innerHTML = `&#9881; ${esc(label)}`;
+        btn.classList.toggle("own", !!own);
+        btn.title = title;
+      }
+      if (nameEl) { nameEl.textContent = label; nameEl.classList.toggle("own", !!own); }
+    };
+    if (!user) { paint("Model & API", false, "Add the model and API key behind Ask and Debate"); return; }
+    try {
+      const d = await api("/auth/provider");
+      const pr = d.provider || {}, dep = d.deployment || {};
+      const on = !!pr.enabled;
+      const name = (on ? pr.model : dep.model) || "model";
+      const short = name.length > 24 ? name.slice(0, 23) + "…" : name;
+      paint(short, on, (on
+        ? `Ask and Debate use YOUR endpoint: ${pr.model} at ${pr.base_url || "?"}`
+        : `Ask and Debate use this deployment's model: ${dep.model || "?"} at ${dep.base_url || "?"}`)
+        + "\nClick to add or change the model and API key.");
+    } catch {
+      paint("Model & API", false, "Add the model and API key behind Ask and Debate");
+    }
   }
 
   /* ------------------------------------------------------------------ init */
@@ -2192,6 +2530,8 @@ const Chat = (function () {
     if (cl) cl.onclick = close;
     const dbt = $("chat-debate");
     if (dbt) dbt.onclick = openDebate;
+    const mdl = $("chat-model");
+    if (mdl) mdl.onclick = openModelSettings;
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (!$("chat-picker").classList.contains("hidden")) { closePicker(); e.stopPropagation(); return; }
@@ -2199,12 +2539,13 @@ const Chat = (function () {
     }, true);
     // restore the signed-in user quietly so the chip can say who you are
     paintAccount();
-    if (tok()) api("/auth/me").then(d => { user = d.user; paintAccount(); }).catch(() => {});
+    if (tok()) api("/auth/me").then(d => { user = d.user; paintAccount(); paintModelChip(); }).catch(() => {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
   return { open, close, addContext, openDebate, runDebate, stopDebate, mdish,
+    openModelSettings, renderModelSettings, paintModelChip,
     get user() { return user; } };
 })();
 

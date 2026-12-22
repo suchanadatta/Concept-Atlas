@@ -16,7 +16,7 @@
 ## Deliverable
 | Item | Value |
 |------|-------|
-| URL (intranet) | http://10.20.113.88:8788 |
+| URL (intranet) | http://<host>:8788 |
 | Code | `Concept Maps/graph-ui/` (index.html, app.js, labels3d.mjs, style.css, serve.py, start/stop.sh, prepare_data.py, README.md, vendor/, data/) |
 | Data | `graph-ui/data/graph-data.json` ← generated from `final/` (203 nodes, 1102 edges, 43 queries, evidence) |
 | Process | pid in `graph-ui/atlas.pid`, log `graph-ui/atlas.log`, boot persistence via crontab @reboot |
@@ -36,4 +36,4 @@
 | plans/INFINITY_DONE | written | after double-audit |
 
 ## Continuation Prompt Hints
-If re-invoked: verify the server is still up (`curl 10.20.113.88:8788/healthz`); if down, `cd "Concept Maps/graph-ui" && ./start.sh`. Enhancement candidates are in "Next priorities". INFINITY_DONE exists — no further cycles required unless the user adds scope.
+If re-invoked: verify the server is still up (`curl <host>:8788/healthz`); if down, `cd "Concept Maps/graph-ui" && ./start.sh`. Enhancement candidates are in "Next priorities". INFINITY_DONE exists — no further cycles required unless the user adds scope.

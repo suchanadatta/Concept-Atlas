@@ -1,11 +1,11 @@
-# Concept Maps — British Moral Philosophy Corpus (129 books, 7.7M tokens)
+# concept_maps — British Moral Philosophy Corpus (129 books, 7.7M tokens)
 
 ## Overview
 This folder contains the concept extraction and mapping for the entire 129-book corpus (68 OCR PDFs + 61 text files) covering 18th-century British moral philosophy. The work is divided among 15 parallel LLM agents (1M context each), each reading 8-9 books and extracting concepts, then merged into a unified category tree and concept graph optimized for 43 test queries.
 
 ## Structure
 ```
-Concept Maps/
+concept_maps/
 ├── README.md                    # This file
 ├── NORMALIZATION_GUIDE.md      # Shared rules for concept IDs, labels, categories
 ├── SCHEMA.md                    # JSONL output schemas

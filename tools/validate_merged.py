@@ -1,6 +1,6 @@
 import json, pathlib, collections, glob
 
-merged_dir="/store/shuvam/BMoral/Concept Maps/merged"
+merged_dir=f"{pathlib.Path(__file__).resolve().parents[1]}/concept_maps/merged"
 print("=== Validation ===")
 
 # 1. category_tree

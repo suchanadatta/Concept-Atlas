@@ -1,47 +1,24 @@
 #!/usr/bin/env bash
-# Bootstrap a fresh clone into a working search engine.
+# From a fresh clone to a working Concept Atlas.
 #
 #   bash scripts/bootstrap.sh
 #
-# Downloads the Jasper embedding model, builds the semantic index from the
-# committed OCR text, and starts both servers.
-set -e
+# Installs the Python packages, downloads the dataset from Hugging Face and
+# builds the app's data. Safe to run again: finished work is kept.
+set -euo pipefail
 cd "$(dirname "$0")/.."
-echo "=== 1/4 Python env (uv) ==="
-if [ ! -d .venv ]; then
-  uv venv --python 3.12
-fi
+
+echo "== 1/3 Python packages (uv)"
+[ -d .venv ] || uv venv --python 3.12
 uv pip install -r pyproject.toml --python .venv/bin/python
 
-echo "=== 2/4 Jasper model weights (~1.2 GB, one-time) ==="
-if [ ! -f models/Jasper-Token-Compression-600M/model.safetensors ]; then
-  .venv/bin/python - << 'EOF'
-from huggingface_hub import snapshot_download
-snapshot_download(
-    "infgrad/Jasper-Token-Compression-600M",
-    local_dir="models/Jasper-Token-Compression-600M",
-    allow_patterns=["*.json", "*.txt", "*.safetensors", "*.py", "*.md"],
-)
-print("model downloaded")
-EOF
-else
-  echo "already present"
-fi
+echo "== 2/3 dataset: OCR, texts, atlas, passage index, embedding model (about 1.7 GB)"
+.venv/bin/python scripts/fetch_data.py
 
-echo "=== 3/4 Semantic index (embeds 132k paragraphs; needs GPU ~10 min) ==="
-if [ ! -f models/jasper_index/embeddings.npy ]; then
-  .venv/bin/python tools/build_jasper_index.py --device "${BMORAL_DEVICE:-cuda}" --batch 128
-else
-  echo "embeddings already built"
-fi
-if [ ! -f models/jasper_index/concepts.npy ]; then
-  .venv/bin/python tools/build_concept_vectors.py "${BMORAL_DEVICE:-cuda}"
-else
-  echo "concept vectors already built"
-fi
+echo "== 3/3 the app's data, from the atlas"
+(cd "concept_maps/graph-ui" && ../../.venv/bin/python prepare_atlas.py)
 
-echo "=== 4/4 Start servers ==="
-echo "  semantic backend (:8790)  — .venv/bin/python tools/jasper_search_server.py --device cuda"
-echo "  UI (:8788)               — cd 'Concept Maps/graph-ui' && ./start.sh"
-echo ""
-echo "Done. Open http://localhost:8788"
+[ -f .env ] || { cp .env.example .env; echo "wrote .env: add a model endpoint and key there to use Ask and Debate"; }
+echo
+echo "Ready:  bash scripts/start.sh     then open http://localhost:8788"
+echo "To see the scanned pages in the app, add the PDFs (6.2 GB):  .venv/bin/python scripts/fetch_data.py pdfs"

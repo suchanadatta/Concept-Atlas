@@ -1,0 +1,1378 @@
+diff --git a/glmocr/cli.py b/glmocr/cli.py
+index da2846f..1954bdc 100644
+--- a/glmocr/cli.py
++++ b/glmocr/cli.py
+@@ -321,6 +321,10 @@ def main():
+                             result.save(
+                                 output_dir=save_dir,
+                                 save_layout_visualization=save_layout_vis,
++                                dpi=glm_parser.config_model.pipeline.page_loader.pdf_dpi,
++                                sheet_mode_overrides=(
++                                    glm_parser.config_model.pipeline.result_formatter.book_sheet_overrides
++                                ),
+                             )
+ 
+                     except Exception as e:
+diff --git a/glmocr/config.py b/glmocr/config.py
+index eed25dd..bc449f5 100644
+--- a/glmocr/config.py
++++ b/glmocr/config.py
+@@ -175,6 +175,10 @@ class ResultFormatterConfig(_BaseConfig):
+     enable_merge_formula_numbers: bool = True
+     enable_merge_text_blocks: bool = True
+     enable_format_bullet_points: bool = True
++    # Book-level two-up sheet overrides: {"<book_id>": "two_up"|"single"}
++    # where book_id is the sanitized PDF file stem. Overrides the geometric
++    # detection when a scan's imposition cannot be inferred reliably.
++    book_sheet_overrides: Dict[str, str] = Field(default_factory=dict)
+     label_visualization_mapping: Dict[str, Any] = Field(
+         default_factory=lambda: {
+             "image": ["chart", "image"],
+diff --git a/glmocr/parser_result/pipeline_result.py b/glmocr/parser_result/pipeline_result.py
+index 800084c..db197c4 100644
+--- a/glmocr/parser_result/pipeline_result.py
++++ b/glmocr/parser_result/pipeline_result.py
+@@ -2,8 +2,9 @@
+ 
+ from __future__ import annotations
+ 
++import json
+ from pathlib import Path
+-from typing import Any, Dict, List, Optional, Union
++from typing import Any, Dict, List, Optional, Tuple, Union
+ 
+ from glmocr.utils.logging import get_logger
+ 
+@@ -11,6 +12,386 @@ from .base import BaseParserResult
+ 
+ logger = get_logger(__name__)
+ 
++JSONL_FORMAT_VERSION = 3
++
++_ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
++
++
++def _as_int(t: str) -> Optional[int]:
++    """Parse a plain decimal page number, else None."""
++    t = t.strip().rstrip(".")
++    if not t or not t.isdigit():
++        return None
++    return int(t)
++
++
++def _roman_to_int(s: str) -> Optional[int]:
++    """Convert an uppercase Roman numeral to int, or None if invalid."""
++    if not s:
++        return None
++    total, prev = 0, 0
++    for ch in s:
++        if ch not in _ROMAN:
++            return None
++        v = _ROMAN[ch]
++        if v > prev:
++            total += v - 2 * prev
++        else:
++            total += v
++        prev = v
++    return total if total > 0 else None
++
++
++def _detect_sheet_layout(regions: List[Dict[str, Any]]) -> Dict[str, Any]:
++    """Per-page two-up sheet detection (region geometry only).
++
++    Clusters region x-centers (normalized 0-1000) into left (< 450) and
++    right (> 550) groups. Returns:
++      ``mode``: "strict" | "loose" | "none"
++        strict — strong two-up evidence: both clusters >= 30% of regions,
++                 medians well separated (left < 430, right > 570), total
++                 agreement >= 75%. Footnote-heavy single pages (footnotes
++                 at cx ~420-450, main column ~550) typically fail the
++                 median/separation checks.
++        loose  — left+right >= 75% of regions but weak on share/median
++                 (catchwords, margin notes, sparse right halves).
++        none   — no meaningful left/right split.
++      ``layout``: "two_up" for strict pages; "single" otherwise (book-level
++      resolution in :func:`resolve_sheet_modes` may override per page).
++      ``confidence``: agreement fraction.
++    """
++    centers = []
++    for r in regions or []:
++        bb = r.get("bbox_2d")
++        if bb and len(bb) == 4:
++            centers.append((bb[0] + bb[2]) / 2.0)
++    if len(centers) < 3:
++        return {"mode": "none", "layout": "single", "confidence": 1.0}
++    left = [c for c in centers if c < 450]
++    right = [c for c in centers if c > 550]
++    if not left or not right:
++        return {"mode": "none", "layout": "single", "confidence": 1.0}
++    n = len(centers)
++    agree = (len(left) + len(right)) / n
++    if agree < 0.75:
++        return {"mode": "none", "layout": "single", "confidence": round(agree, 3)}
++    left_median = sorted(left)[len(left) // 2]
++    right_median = sorted(right)[len(right) // 2]
++    if (
++        len(left) / n >= 0.3
++        and len(right) / n >= 0.3
++        and left_median < 430
++        and right_median > 570
++    ):
++        return {
++            "mode": "strict",
++            "layout": "two_up",
++            "confidence": round(agree, 3),
++        }
++    return {
++        "mode": "loose",
++        "layout": "single",
++        "confidence": round(agree, 3),
++    }
++
++
++def _is_wide_single(regions: List[Dict[str, Any]]) -> bool:
++    """True when a page looks like a full-width single page (title page,
++    plate, fold-out or blank) inside an otherwise two-up scan.
++
++    Genuine full-width pages have at least one body block spanning > 85% of
++    the page width, or carry no blocks at all (blank). Two-up content pages
++    (one book page per half) never produce such a block, even when the layout
++    model merges regions, so the 85% bar keeps them two-up.
++    """
++    if not regions:
++        return True
++    det = _detect_sheet_layout(regions)
++    if det["mode"] == "strict":
++        return False
++    for r in regions or []:
++        bb = r.get("bbox_2d")
++        if not bb or len(bb) != 4:
++            continue
++        if (bb[2] - bb[0]) > 850:  # wider than 85% of the page
++            return True
++    return False
++
++
++def resolve_sheet_modes(
++    pages: List[List[Dict[str, Any]]],
++    overrides: Optional[Dict[str, str]] = None,
++) -> Dict[str, Any]:
++    """Book-level sheet-mode resolution supporting mixed books.
++
++    Returns ``{"book_sheet_mode": "single"|"two_up"|"mixed",
++    "per_page": [layout, ...]}``.
++
++    Strategy:
++      1. Book mode from evidence: two_up if strict_ratio >= 0.15 or
++         loose_ratio >= 0.40; single if strict < 0.03 and loose < 0.15;
++         else mixed.
++      2. Per-page final layout:
++         - two_up book: page two_up unless blank or ``_is_wide_single``
++           (full-width single pages inside a two-up scan).
++         - single book: page two_up only when evidence is strict (a rare
++           spread); otherwise single.
++         - mixed book: page two_up when strict, or when loose AND at least
++           one neighbour (within 2 pages) is two_up (transition smoothing);
++           otherwise single.
++      3. Explicit per-book overrides win for the whole book.
++    """
++    total = max(len(pages), 1)
++    dets = [_detect_sheet_layout(p) for p in pages]
++    strict_n = sum(1 for d in dets if d["mode"] == "strict")
++    loose_n = sum(1 for d in dets if d["mode"] == "loose")
++    strict_r = strict_n / total
++    loose_r = loose_n / total
++
++    if strict_r >= 0.15 or loose_r >= 0.40:
++        book_mode = "two_up"
++    elif strict_r < 0.03 and loose_r < 0.15:
++        book_mode = "single"
++    else:
++        book_mode = "mixed"
++
++    # override takes precedence (whole book)
++    if overrides:
++        for _book_id, mode in overrides.items():
++            if mode in ("two_up", "single"):
++                book_mode = mode
++                break
++
++    per_page = []
++    for i, (p, d) in enumerate(zip(pages, dets)):
++        if book_mode == "two_up":
++            if not p or _is_wide_single(p):
++                per_page.append("single")
++            else:
++                per_page.append("two_up")
++        elif book_mode == "single":
++            per_page.append("two_up" if d["mode"] == "strict" else "single")
++        else:  # mixed
++            if d["mode"] == "strict":
++                per_page.append("two_up")
++            elif d["mode"] == "loose":
++                nbr = [
++                    dets[j]["mode"]
++                    for j in range(max(0, i - 2), min(len(pages), i + 3))
++                    if j != i
++                ]
++                if "strict" in nbr or "loose" in nbr:
++                    per_page.append("two_up")
++                else:
++                    per_page.append("single")
++            else:
++                per_page.append("single")
++    return {"book_sheet_mode": book_mode, "per_page": per_page}
++
++
++_BLOCK_ZONES = {
++    "header": "header",
++    "header_image": "header",
++    "footer": "footer",
++    "footer_image": "footer",
++    "footnote": "footnote",
++    "vision_footnote": "footnote",
++    "number": "page_number",
++    "doc_title": "title",
++    "paragraph_title": "title",
++    "figure_title": "title",
++    "title": "title",
++    "reference": "reference",
++    "reference_content": "reference",
++    "table": "table",
++    "display_formula": "formula",
++    "inline_formula": "formula",
++    "chart": "figure",
++    "image": "figure",
++    "seal": "figure",
++}
++
++
++def _block_zone(label: str) -> str:
++    return _BLOCK_ZONES.get(label, "body")
++
++
++def _sheet_half(bbox_2d: Optional[List[float]]) -> Optional[str]:
++    """Return 'left' or 'right' for a normalized bbox (two-up sheets)."""
++    if not bbox_2d or len(bbox_2d) != 4:
++        return None
++    cx = (bbox_2d[0] + bbox_2d[2]) / 2.0
++    return "left" if cx < 500 else "right"
++
++
++def _extract_printed_page(text: Optional[str]) -> Optional[Dict[str, Any]]:
++    """Try to read a page number printed in a running head.
++
++    Checks both a leading folio (``"182 A COMMENTARY on"``) and a trailing
++    one (``"Mr. POPE's Essay on Man. 183"``); supports arabic numbers and
++    Roman numerals (18th-c front matter). Returns ``{"value", "arabic"}``.
++    """
++    if not text:
++        return None
++    t = text.strip().strip('"').strip("'")
++    if not t:
++        return None
++    import re
++
++    # leading arabic or roman
++    m = re.match(r"^(\d{1,4})\s+", t)
++    if m:
++        return {"value": m.group(1), "arabic": int(m.group(1))}
++    m = re.match(r"^([IVXLCDM]{1,8})\s+[.]?\s*", t)
++    if m:
++        val = _roman_to_int(m.group(1))
++        if val is not None:
++            return {"value": m.group(1), "arabic": val}
++    # trailing arabic or roman
++    m = re.search(r"\b(\d{1,4})\s*[.,]?$", t)
++    if m:
++        return {"value": m.group(1), "arabic": int(m.group(1))}
++    m = re.search(r"\b([IVXLCDM]{1,8})\s*\.?$", t)
++    if m:
++        val = _roman_to_int(m.group(1))
++        if val is not None:
++            return {"value": m.group(1), "arabic": val}
++    return None
++
++
++def _sanitize_printed_numbers(lines: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
++    """Reject printed-page-number outliers using a consistent-offset model.
++
++    The running book-page counter is the anchor: for every page that has a
++    printed folio, ``offset = printed.arabic - book_page_number``. Legitimate
++    folios share one offset (front matter shift, e.g. +181). Numbers whose
++    offset deviates from the modal offset by more than ``tol`` are OCR noise
++    and are cleared (``printed_page_number -> None``). Works for two-up
++    sheets too (one offset per half). Mutates and returns ``lines``.
++    """
++    tol = 5
++    # collect offsets: (source, half) -> list of offsets
++    offsets: Dict[Tuple[str, str], List[int]] = {}
++    seq: dict = {}
++    for line in lines:
++        if line.get("sheet_layout") == "two_up":
++            for sp in line.get("sheet_pages", []):
++                pp = sp.get("printed_page_number")
++                est = sp.get("book_page_number_estimate")
++                key = ("tu", sp.get("half", ""))
++                if pp and pp.get("arabic") is not None and est is not None:
++                    offsets.setdefault(key, []).append(int(pp["arabic"]) - est)
++                    seq.setdefault(key, []).append((line, sp, pp))
++        else:
++            pp = line.get("printed_page_number")
++            est = line.get("book_page_number")
++            key = ("sg", "page")
++            if pp and pp.get("arabic") is not None and est is not None:
++                offsets.setdefault(key, []).append(int(pp["arabic"]) - est)
++                seq.setdefault(key, []).append((line, pp))
++
++    for key, offs in offsets.items():
++        if not offs:
++            continue
++        mode = max(set(offs), key=offs.count)
++        if key[0] == "tu":
++            for line, sp, pp in seq.get(key, []):
++                offset = int(pp["arabic"]) - sp.get("book_page_number_estimate")
++                if abs(offset - mode) > tol:
++                    sp["printed_page_number"] = None
++                    sp["page_number_source"] = "two_up_estimate"
++        else:
++            for line, pp in seq.get(key, []):
++                offset = int(pp["arabic"]) - line.get("book_page_number")
++                if abs(offset - mode) > tol:
++                    line["printed_page_number"] = None
++                    line["page_number_source"] = "pdf_index"
++    return lines
++
++
++def _printed_page_for_half(
++    regions: List[Dict[str, Any]], half: Optional[str]
++) -> Optional[Dict[str, Any]]:
++    """Extract the printed page number for a page (or half of a two-up sheet).
++
++    Preferred source: explicit ``number``-zone blocks whose text is a bare
++    page number (digits or a Roman numeral). Fallback: header/body text
++    regions whose text *starts or ends* with a number/Roman numeral (running
++    heads put the folio either at the start, e.g. ``"182 A COMMENTARY on"``,
++    or at the end, e.g. ``"Mr. POPE's Essay on Man. 183"``).
++    Returns ``{"value", "arabic"}`` or None.
++    """
++    cands = []
++    for r in regions or []:
++        if half is not None and _sheet_half(r.get("bbox_2d")) != half:
++            continue
++        bb = r.get("bbox_2d")
++        if not bb or len(bb) != 4:
++            continue
++        text = (r.get("content") or "").strip()
++        if not text:
++            continue
++        if r.get("label") == "number":
++            # bare folio block: must be digits or a roman numeral
++            t = text.strip(" .\t")
++            if not t:
++                continue
++            arabic = _as_int(t)
++            if arabic is not None:
++                cands.append((0.0, {"value": t, "arabic": arabic}))
++            elif t.isupper() and _roman_to_int(t) is not None:
++                cands.append((0.0, {"value": t, "arabic": _roman_to_int(t)}))
++            continue
++        # header / body fallback: folio at start or end of the line
++        pp = _extract_printed_page(text)
++        if pp is not None:
++            cands.append((bb[3], pp))
++    if not cands:
++        return None
++    cands.sort(key=lambda x: x[0])
++    return cands[0][1]
++
++
++def _normalized_to_pts(
++    bbox_2d: Optional[List[float]],
++    page_rect_pts: Dict[str, float],
++) -> Optional[List[float]]:
++    """Map a normalized (0-1000) bbox to PDF points using the page rect.
++
++    ``bbox_2d`` follows the PaddleOCR convention: [x1, y1, x2, y2] each in
++    0-1000 relative to the page image. PyMuPDF page coordinates are in
++    points, so ``pts = norm / 1000 * page_rect`` maps directly onto the
++    PDF page (no dpi involved).
++    """
++    if not bbox_2d or len(bbox_2d) != 4:
++        return None
++    w = page_rect_pts["x1"] - page_rect_pts["x0"]
++    h = page_rect_pts["y1"] - page_rect_pts["y0"]
++    if w <= 0 or h <= 0:
++        return None
++    x0, y0, x1, y1 = (float(v) for v in bbox_2d)
++    return [
++        round(x0 / 1000.0 * w + page_rect_pts["x0"], 2),
++        round(y0 / 1000.0 * h + page_rect_pts["y0"], 2),
++        round(x1 / 1000.0 * w + page_rect_pts["x0"], 2),
++        round(y1 / 1000.0 * h + page_rect_pts["y0"], 2),
++    ]
++
++
++def _norm_to_px(
++    bbox_2d: Optional[List[float]], width_px: int, height_px: int
++) -> Optional[List[float]]:
++    """Map a normalized (0-1000) bbox to render-pixel coordinates."""
++    if not bbox_2d or len(bbox_2d) != 4:
++        return None
++    x0, y0, x1, y1 = (float(v) for v in bbox_2d)
++    return [
++        round(x0 / 1000.0 * width_px, 2),
++        round(y0 / 1000.0 * height_px, 2),
++        round(x1 / 1000.0 * width_px, 2),
++        round(y1 / 1000.0 * height_px, 2),
++    ]
++
+ 
+ class PipelineResult(BaseParserResult):
+     """Pipeline result for one input unit (one image or one PDF).
+@@ -52,10 +433,26 @@ class PipelineResult(BaseParserResult):
+         self,
+         output_dir: Union[str, Path] = "./output",
+         save_layout_visualization: bool = True,
++        dpi: int = 300,
++        sheet_mode_overrides: Optional[Dict[str, str]] = None,
+     ) -> None:
+-        """Save JSON, Markdown, and optionally layout visualization."""
++        """Save JSON, Markdown, optional layout visualization, and page JSONL.
++
++        Args:
++            output_dir: Output directory.
++            save_layout_visualization: Save layout visualization images.
++            dpi: Render dpi used by the page loader for PDF pages. Only used
++                for the ``page_size_px`` bookkeeping field of the JSONL;
++                highlight mapping uses ``bbox_pts`` which is dpi-independent.
++            sheet_mode_overrides: Optional per-book two-up overrides,
++                ``{"<book_id>": "two_up"|"single"}``.
++        """
+         self._save_json_and_markdown(output_dir)
+ 
++        self._save_pages_jsonl(
++            output_dir, dpi=dpi, sheet_mode_overrides=sheet_mode_overrides
++        )
++
+         if not save_layout_visualization or not self.layout_vis_images:
+             return
+ 
+@@ -82,3 +479,209 @@ class PipelineResult(BaseParserResult):
+ 
+         self.layout_vis_images = None
+         logger.debug("Layout visualization saved to %s", target_dir)
++
++    def _save_pages_jsonl(
++        self,
++        output_dir: Union[str, Path],
++        dpi: int = 300,
++        sheet_mode_overrides: Optional[Dict[str, str]] = None,
++    ) -> None:
++        """Write one JSONL line per page (PDF) or a single line (image).
++
++        Each line carries book metadata, page number, the PDF page rect in
++        points, and OCR blocks with the model-native normalized bbox
++        (0-1000) plus a PDF-point bbox (``bbox_pts``) that maps directly
++        onto the PDF page for phrase/block highlighting in later software.
++
++        Granularity note: ``bbox_pts`` is block-level (layout region), not
++        word-level — GLM-OCR emits region boxes. Phrase highlighting maps
++        a phrase to the block(s) whose text contains it.
++        """
++        if self.raw_json_result is None:
++            return
++        output_dir = Path(output_dir).absolute()
++        if self.original_images:
++            image_path = Path(self.original_images[0])
++            base_name = self._sanitize_name(image_path.stem)
++            output_path = output_dir / base_name
++        else:
++            output_path = output_dir / "result"
++        output_path.mkdir(parents=True, exist_ok=True)
++        base_name = output_path.name
++
++        source = self.original_images[0] if self.original_images else None
++        is_pdf = bool(source and source.lower().endswith(".pdf"))
++        title = Path(source).stem if source else base_name
++
++        total_pages = len(self.raw_json_result)
++        rects: List[Optional[Dict[str, float]]] = [None] * total_pages
++        if is_pdf:
++            try:
++                import pymupdf  # PyMuPDF (canonical import; fitz is deprecated)
++
++                doc = pymupdf.open(source)
++                rects = []
++                for page in doc:
++                    r = page.rect
++                    rects.append({"x0": r.x0, "y0": r.y0, "x1": r.x1, "y1": r.y1})
++                doc.close()
++            except Exception as e:
++                logger.warning("Failed to read PDF page rects for %s: %s", source, e)
++
++        jsonl_path = output_path / f"{base_name}.pages.jsonl"
++        # Book-level sheet-mode resolution (supports mixed single/two-up
++        # books and per-page transitions), then a running book-page counter
++        # so single pages inside a two-up scan keep correct numbering.
++        overrides = {base_name: sheet_mode_overrides[base_name]} if (
++            sheet_mode_overrides and base_name in sheet_mode_overrides
++        ) else None
++        resolved = resolve_sheet_modes(self.raw_json_result, overrides)
++        book_sheet_mode = resolved["book_sheet_mode"]
++        page_layouts = resolved["per_page"]
++
++        with open(jsonl_path, "w", encoding="utf-8") as f:
++            book_page_counter = 1
++            collected: List[Dict[str, Any]] = []
++            for page_idx, page_regions in enumerate(self.raw_json_result):
++                page_rect_pts = rects[page_idx] if page_idx < len(rects) else None
++                raw_det = _detect_sheet_layout(page_regions)
++                two_up = page_layouts[page_idx] == "two_up"
++
++                blocks = []
++                for region in page_regions or []:
++                    bbox_2d = region.get("bbox_2d")
++                    region_text = region.get("content") or ""
++                    blocks.append(
++                        {
++                            "id": region.get("index", len(blocks)),
++                            "label": region.get("label", "text"),
++                            "zone": _block_zone(region.get("label", "text")),
++                            "text": region_text,
++                            "bbox_2d": bbox_2d,
++                            "bbox_pts": (
++                                _normalized_to_pts(bbox_2d, page_rect_pts)
++                                if page_rect_pts
++                                else None
++                            ),
++                            "polygon_2d": region.get("polygon"),
++                            "sheet_half": _sheet_half(bbox_2d) if two_up else None,
++                        }
++                    )
++
++                # Page text in reading order: for two-up sheets, left half
++                # (verso, first page of the spread) before right half, stable
++                # within each half. Chrome zones (header/footer/page_number)
++                # are excluded from the searchable text but kept as blocks.
++                def _zone_sort(b):
++                    if two_up:
++                        return (0 if b["sheet_half"] == "left" else 1, b["id"])
++                    return (0, b["id"])
++
++                ordered = sorted(blocks, key=_zone_sort)
++                chrome = {"header", "footer", "page_number"}
++                body_blocks = [b for b in ordered if b["zone"] not in chrome]
++                page_text = "\n".join(b["text"] for b in body_blocks if b["text"].strip())
++
++                # Capture running head / footer / printed folio per half.
++                header_map, footer_map, number_map = {}, {}, {}
++                for b in blocks:
++                    half = b["sheet_half"] or "page"
++                    if b["zone"] == "header":
++                        header_map.setdefault(half, []).append(b["text"])
++                    elif b["zone"] == "footer":
++                        footer_map.setdefault(half, []).append(b["text"])
++                    elif b["zone"] == "page_number":
++                        number_map.setdefault(half, []).append(b["text"])
++
++                page_size_px = None
++                if page_rect_pts and is_pdf:
++                    scale = dpi / 72.0
++                    page_size_px = {
++                        "width": round((page_rect_pts["x1"] - page_rect_pts["x0"]) * scale),
++                        "height": round((page_rect_pts["y1"] - page_rect_pts["y0"]) * scale),
++                    }
++
++                line = {
++                    "format_version": JSONL_FORMAT_VERSION,
++                    "book_id": base_name,
++                    "book_title": title,
++                    "source": source,
++                    "page_index": page_idx,
++                    "page_number": page_idx + 1,
++                    "total_pages": total_pages,
++                    "book_sheet_mode": book_sheet_mode,
++                    "sheet_layout": "two_up" if two_up else "single",
++                    "sheet_layout_raw": raw_det["mode"],
++                    "layout_confidence": raw_det["confidence"],
++                    "dpi": dpi if is_pdf else None,
++                    "page_size_px": page_size_px,
++                    "page_rect_pts": page_rect_pts,
++                    "header": header_map or None,
++                    "footer": footer_map or None,
++                    "blocks": blocks,
++                    "text": page_text,
++                }
++
++                if two_up:
++                    sheet_pages = []
++                    for half in ("left", "right"):
++                        printed = _printed_page_for_half(page_regions, half)
++                        book_page_number = book_page_counter
++                        book_page_counter += 1
++                        sheet_pages.append(
++                            {
++                                "half": half,
++                                "book_page_number_estimate": book_page_number,
++                                "book_page_convention": "running_counter",
++                                "printed_page_number": printed,
++                                "page_number_source": (
++                                    "printed" if printed else "two_up_estimate"
++                                ),
++                                "header": " ".join(header_map.get(half, [])).strip() or None,
++                                "footer": " ".join(footer_map.get(half, [])).strip() or None,
++                                "block_ids": [
++                                    b["id"] for b in blocks if b["sheet_half"] == half
++                                ],
++                            }
++                        )
++                    line["sheet_pages"] = sheet_pages
++                    line["book_page_numbers"] = [
++                        s["book_page_number_estimate"] for s in sheet_pages
++                    ]
++                else:
++                    if not page_regions:
++                        # blank scan page: no book page number
++                        book_page = None
++                        source_kind = "blank"
++                    else:
++                        book_page = book_page_counter
++                        book_page_counter += 1
++                        source_kind = "pdf_index"
++                    printed = _printed_page_for_half(page_regions, None)
++                    line["book_page_number"] = book_page
++                    line["book_page_convention"] = "running_counter"
++                    line["printed_page_number"] = printed
++                    line["page_number_source"] = (
++                        "printed" if printed else source_kind
++                    )
++                    line["header"] = " ".join(header_map.get("page", [])).strip() or None
++                    line["footer"] = " ".join(footer_map.get("page", [])).strip() or None
++
++                collected.append(line)
++
++            _sanitize_printed_numbers(collected)
++            for line in collected:
++                try:
++                    f.write(json.dumps(line, ensure_ascii=False) + "\n")
++                except Exception as e:
++                    logger.warning(
++                        "Failed to write JSONL line for page %s: %s",
++                        line.get("page_index"),
++                        e,
++                    )
++        logger.info(
++            "Page JSONL saved: %s (%d lines, mode=%s)",
++            jsonl_path,
++            total_pages,
++            book_sheet_mode,
++        )
+diff --git a/glmocr/utils/image_utils.py b/glmocr/utils/image_utils.py
+index b87119d..10270fc 100644
+--- a/glmocr/utils/image_utils.py
++++ b/glmocr/utils/image_utils.py
+@@ -1,7 +1,7 @@
+ """Image processing utilities."""
+ 
+ import io
+-import fitz
++import pymupdf
+ import math
+ import base64
+ from io import BytesIO
+@@ -263,7 +263,7 @@ def _render_page_to_pil(page, dpi: int = 200, max_width_or_height: int = 3500):
+     """Render a PDF page to PIL Image via PyMuPDF.
+ 
+     Args:
+-        page: fitz.Page object.
++        page: pymupdf.Page object.
+         dpi: Render DPI.
+         max_width_or_height: Cap on the longer side in pixels.
+ 
+@@ -275,7 +275,7 @@ def _render_page_to_pil(page, dpi: int = 200, max_width_or_height: int = 3500):
+     long_side_pt = max(rect.width, rect.height)
+     if long_side_pt * scale > max_width_or_height:
+         scale = max_width_or_height / long_side_pt
+-    mat = fitz.Matrix(scale, scale)
++    mat = pymupdf.Matrix(scale, scale)
+     pix = page.get_pixmap(matrix=mat, alpha=False)
+     image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+     return image, scale
+@@ -284,8 +284,8 @@ def _render_page_to_pil(page, dpi: int = 200, max_width_or_height: int = 3500):
+ def _open_pdf(source):
+     """Open a PDF from a file path (str) or raw bytes."""
+     if isinstance(source, bytes):
+-        return fitz.open(stream=source, filetype="pdf")
+-    return fitz.open(source)
++        return pymupdf.open(stream=source, filetype="pdf")
++    return pymupdf.open(source)
+ 
+ 
+ def pdf_to_images_pil(
+diff --git a/glmocr/utils/layout_postprocess_utils.py b/glmocr/utils/layout_postprocess_utils.py
+index 65e9801..7673166 100644
+--- a/glmocr/utils/layout_postprocess_utils.py
++++ b/glmocr/utils/layout_postprocess_utils.py
+@@ -332,6 +332,38 @@ def apply_layout_postprocess(
+         sorted_idx = np.argsort(boxes_array[:, 6])
+         boxes_array = boxes_array[sorted_idx]
+ 
++        # Two-up sheet handling: when a scanned page holds two book pages
++        # side by side, the detector's reading order zigzags between the
++        # halves. Reorder stably so the left half (verso, first page of the
++        # spread) is read entirely before the right half (recto). Detection
++        # mirrors _detect_sheet_layout in parser_result.pipeline_result
++        # (keep in sync!): both halves must be substantial (>= 30% of
++        # regions), their medians well separated, and together >= 75% of
++        # all regions — distinguishes two-up scans from ordinary single-
++        # column pages sitting slightly off-center.
++        centers_x = (boxes_array[:, 2] + boxes_array[:, 4]) / 2.0
++        left_mask = centers_x < img_size[0] / 2.0
++        right_mask = centers_x > img_size[0] / 2.0
++        n_boxes = len(boxes_array)
++        left_n = int(left_mask.sum())
++        right_n = int(right_mask.sum())
++        if (
++            left_n > 0
++            and right_n > 0
++            and left_n / n_boxes >= 0.3
++            and right_n / n_boxes >= 0.3
++            and (left_n + right_n) / n_boxes >= 0.75
++        ):
++            left_centers = np.sort(centers_x[left_mask])
++            right_centers = np.sort(centers_x[right_mask])
++            left_median = float(left_centers[len(left_centers) // 2])
++            right_median = float(right_centers[len(right_centers) // 2])
++            if left_median < img_size[0] * 0.43 and right_median > img_size[0] * 0.57:
++                reorder = np.concatenate(
++                    [np.where(left_mask)[0], np.where(right_mask)[0]]
++                )
++                boxes_array = boxes_array[reorder]
++
+         # Apply unclip_ratio
+         if layout_unclip_ratio:
+             if isinstance(layout_unclip_ratio, float):
+diff --git a/glmocr/utils/word_mapping.py b/glmocr/utils/word_mapping.py
+new file mode 100644
+index 0000000..740cdb1
+--- /dev/null
++++ b/glmocr/utils/word_mapping.py
+@@ -0,0 +1,617 @@
++"""Word-level geometry mapping for GLM-OCR blocks.
++
++GLM-OCR (and its PP-DocLayoutV3 layout stage) produce block/region-level
++bounding boxes. To highlight a *specific word* or phrase on the PDF we need
++per-word boxes. This module provides the alignment between the authoritative
++GLM-OCR block text and word boxes produced by a lightweight geometry provider
++(e.g. EasyOCR's CRAFT detection with ``return_word_box``-style output).
++
++Contract
++--------
++* The GLM-OCR text is always the source of truth; provider text is only used
++  to pair boxes with words.
++* A block word carries ``start``/``end`` character offsets into the block's
++  ``text`` plus a ``bbox_pts`` (PDF points) so later software can draw an
++  exact highlight rectangle using the mappings alone.
++* Unmatched GLM words are dropped (their geometry falls back to the block
++  box); unmatched provider boxes are discarded.
++
++Coordinate mapping
++------------------
++Provider boxes arrive in the coordinate space of the image passed to the
++detector. ``enrich_blocks`` expects them already converted to the page's
++normalized 0-1000 space (caller's responsibility) and computes PDF-point
++boxes from the page rect.
++"""
++
++from __future__ import annotations
++
++import re
++from typing import Any, Dict, List, Optional, Sequence, Tuple
++
++_WORD_RE = re.compile(r"\S+")
++
++
++def tokenize_words(text: str) -> List[Dict[str, Any]]:
++    """Split text into whitespace tokens with ``start``/``end`` offsets.
++
++    Returns ``[{"token", "start", "end"}, ...]`` where ``end`` is exclusive.
++    """
++    tokens = []
++    for m in _WORD_RE.finditer(text or ""):
++        tokens.append({"token": m.group(0), "start": m.start(), "end": m.end()})
++    return tokens
++
++
++def normalize_word(word: str) -> str:
++    """Build a matching key tolerant of 18th-c OCR noise.
++
++    - lowercase
++    - strip edge punctuation (quotes, commas, periods, colons)
++    - drop apostrophes (``POPE's`` ~ ``POPES``)
++    - collapse long-s (``f``) and ``s`` for matching (the VLM renders the
++      medial ``ſ`` as ``f``, the geometry provider often as ``s``).
++    """
++    w = (word or "").lower().strip(" \t\"'`.,;:!?()[]{}<>-–—")
++    w = w.replace("'", "").replace("’", "")
++    w = re.sub(r"^[^a-z0-9]+", "", w)
++    w = re.sub(r"[^a-z0-9]+$", "", w)
++    # f <-> s substitution is deliberately NOT applied at the string level;
++    # it is handled as a low-cost substitution in _levenshtein_similarity.
++    return w
++
++
++# Visual-confusion groups: OCR engines swap these glyphs on old print.
++# Substitutions within a group are low-cost (0.25); the long-s pair f/s is
++# the canonical 18th-c case and gets cost 0.2.
++_VISUAL_GROUPS = [
++    "fſs",
++    "1lI|i!",
++    "0oO",
++    "eaao",  # a/e/o vowel confusions
++    "rn",
++    "mn",
++    "un",
++    "vy",
++    "ij",
++    "ce",
++    "dt",
++    "bh",
++    "pPqQ",
++]
++
++
++def _substitution_cost(a: str, b: str) -> float:
++    if a == b:
++        return 0.0
++    if {a, b} == {"f", "s"}:
++        return 0.2
++    for group in _VISUAL_GROUPS:
++        if a in group and b in group:
++            return 0.25
++    return 1.0
++
++
++def _levenshtein_distance(a: str, b: str) -> float:
++    """Levenshtein distance with visual-confusion substitution costs."""
++    if a == b:
++        return 0
++    la, lb = len(a), len(b)
++    if la == 0:
++        return lb
++    if lb == 0:
++        return la
++    prev: List[float] = list(range(lb + 1))
++    for i in range(1, la + 1):
++        cur: List[float] = [i] + [0.0] * lb
++        ai = a[i - 1]
++        for j in range(1, lb + 1):
++            cur[j] = min(
++                prev[j] + 1,  # deletion
++                cur[j - 1] + 1,  # insertion
++                prev[j - 1] + _substitution_cost(ai, b[j - 1]),
++            )
++        prev = cur
++    return prev[lb]
++
++
++def word_similarity(a: str, b: str) -> float:
++    """Normalized similarity in [0, 1]; 1.0 = identical under normalization."""
++    na, nb = normalize_word(a), normalize_word(b)
++    if not na or not nb:
++        return 0.0
++    d = _levenshtein_distance(na, nb)
++    return max(0.0, 1.0 - d / max(len(na), len(nb)))
++
++
++def _fuzzy_similarity(a: str, b: str) -> float:
++    """Fast fuzzy similarity used as a prefilter (rapidfuzz, C speed).
++
++    Falls back to the exact visual-confusion-aware similarity for final
++    scoring, so precision is unchanged while candidate pruning is ~10x
++    faster than pure-Python levenshtein.
++    """
++    na, nb = normalize_word(a), normalize_word(b)
++    if not na or not nb:
++        return 0.0
++    try:
++        from rapidfuzz.distance import Levenshtein
++
++        return Levenshtein.normalized_similarity(na, nb)
++    except Exception:
++        d = _levenshtein_distance(na, nb)
++        return max(0.0, 1.0 - d / max(len(na), len(nb)))
++
++
++def align_words(
++    glm_tokens: Sequence[Dict[str, Any]],
++    easy_words: Sequence[str],
++    threshold: float = 0.4,
++    max_fragments: int = 3,
++) -> List[Optional[Tuple[int, int]]]:
++    """Globally-optimal monotone alignment of GLM tokens to provider words.
++
++    Solves the sequence-alignment DP over GLM tokens x provider words with
++    skip penalties, so a single bad provider reading cannot cascade the rest
++    of the alignment out of sync. Each GLM token may match a run of
++    1..``max_fragments`` consecutive provider words (handles over-splitting,
++    e.g. ``CO``+``MMENTARY`` -> ``COMMENTARY``). Returns a list parallel to
++    ``glm_tokens`` of ``(start_idx, end_idx)`` provider ranges or ``None``.
++
++    Scoring:
++      match   = word_similarity(token, "".join(words[start:end]))
++      skip_glm / skip_provider cost = -0.15 (per token) — large penalties
++      encourage matching; ``threshold`` gates whether a match is accepted.
++    """
++    n = len(glm_tokens)
++    m = len(easy_words)
++    if n == 0:
++        return []
++    if m == 0:
++        return [None] * n
++
++    skip_cost = -0.15
++
++    # candidate matches: token -> [(start, end, sim), ...]
++    # Prune by character length: a token of length L can only plausibly
++    # match a fragment whose total length is within [L*0.4, L*2.2] (lenient,
++    # accommodates OCR insertions/deletions) — this cuts the DP cost by
++    # ~an order of magnitude on long blocks.
++    cands: List[List[Tuple[int, int, float]]] = []
++    for i in range(n):
++        t = glm_tokens[i]["token"]
++        L = max(1, len(t))
++        lo, hi = max(1, int(L * 0.4)), int(L * 2.2)
++        ci: List[Tuple[int, int, float]] = []
++        for start in range(m):
++            if not easy_words[start]:
++                continue
++            acc = len(easy_words[start])
++            if acc > hi:
++                continue
++            # rapidfuzz prefilter (fast, C): skip clearly-bad starts;
++            # wide margin (0.3) so borderline candidates still get the
++            # exact visual-confusion-aware scorer
++            if _fuzzy_similarity(t, easy_words[start]) < threshold - 0.3:
++                continue
++            for k in range(1, max_fragments + 1):
++                end = start + k
++                if end > m:
++                    break
++                if k > 1:
++                    acc += len(easy_words[end - 1])
++                if acc > hi:
++                    break
++                if acc < lo:
++                    continue
++                cand = "".join(easy_words[start:end])
++                s = word_similarity(t, cand)
++                if s >= threshold:
++                    ci.append((start, end, s))
++                    break  # longer runs only if a shorter one failed
++        cands.append(ci)
++
++    # DP over (i, j): best score aligning first i tokens and first j words
++    NEG = float("-inf")
++    dp = [[NEG] * (m + 1) for _ in range(n + 1)]
++    dp[0][0] = 0.0
++    for i in range(n + 1):
++        for j in range(m + 1):
++            if i == 0 and j == 0:
++                continue
++            best = NEG
++            # skip provider word (j-1 unused)
++            if j > 0 and dp[i][j - 1] > NEG:
++                best = max(best, dp[i][j - 1] + skip_cost)
++            # skip GLM token i-1 (unmatched)
++            if i > 0 and dp[i - 1][j] > NEG:
++                best = max(best, dp[i - 1][j] + skip_cost)
++            # match token i-1 with words [s, e)
++            if i > 0:
++                for s, e, sim in cands[i - 1]:
++                    if e == j and dp[i - 1][s] > NEG:
++                        best = max(best, dp[i - 1][s] + sim)
++            dp[i][j] = best
++
++    # backtrack
++    result: List[Optional[Tuple[int, int]]] = [None] * n
++    i, j = n, m
++    while i > 0 and j > 0:
++        cur = dp[i][j]
++        if (
++            dp[i][j - 1] > NEG
++            and abs(dp[i][j - 1] + skip_cost - cur) < 1e-6
++        ):
++            j -= 1
++            continue
++        matched = False
++        for s, e, sim in cands[i - 1]:
++            if e == j and dp[i - 1][s] > NEG and abs(dp[i - 1][s] + sim - cur) < 1e-6:
++                result[i - 1] = (s, e)
++                i -= 1
++                j = s
++                matched = True
++                break
++        if matched:
++            continue
++        # skip GLM token
++        i -= 1
++    return result
++
++
++def box_center(box: Sequence[Sequence[float]]) -> Tuple[float, float]:
++    """Centroid (x, y) of a 4-corner polygon box."""
++    xs = [p[0] for p in box]
++    ys = [p[1] for p in box]
++    return sum(xs) / len(xs), sum(ys) / len(ys)
++
++
++def filter_word_order(
++    words: List[Dict[str, Any]],
++    y_frac: float = 0.55,
++    x_frac: float = 0.60,
++    y_min: float = 4.0,
++    x_min: float = 5.0,
++) -> List[Dict[str, Any]]:
++    """Drop words whose boxes break reading order (same-line x regression or
++    upward y regression). A mis-paired box is worse than no box (block
++    fallback), so the emitted mapping never contains out-of-order geometry.
++
++    Thresholds are RELATIVE to the sequence's median box height (normalized
++    0-1000 units), not absolute: 18th-c verse/small-type sections have
++    line pitch (~6u) below any absolute band that also tolerates body-text
++    jitter (~20u pitch, h 15-28). With height-adaptive bands a body page
++    keeps pitch 17-19 > 0.55*h_med ≈ 11-15 (new line detected correctly)
++    while a verse block gets y_tol ≈ 4 < pitch 6 (lines separated instead
++    of merged into one false "same line" that then mass-drops x).
++    """
++    heights = sorted(
++        w["bbox_pts"][3] - w["bbox_pts"][1]
++        for w in words
++        if w.get("bbox_pts") and len(w["bbox_pts"]) == 4
++    )
++    med_h = heights[len(heights) // 2] if heights else 20.0
++    y_tol = max(y_min, y_frac * med_h)
++    x_tol = max(x_min, x_frac * med_h)
++
++    filtered: List[Dict[str, Any]] = []
++    cur_line_y: Optional[float] = None
++    prev_x: Optional[float] = None
++    prev_y = -1e9
++    for w in words:
++        wp = w.get("bbox_pts")
++        if not wp:
++            filtered.append(w)
++            continue
++        gy = (wp[1] + wp[3]) / 2.0
++        gx = (wp[0] + wp[2]) / 2.0
++        if gy < prev_y - y_tol:
++            continue  # moved up: mis-paired, drop
++        if cur_line_y is not None and abs(gy - cur_line_y) <= y_tol:
++            if prev_x is not None and gx < prev_x - x_tol:
++                continue  # same-line x regression: mis-paired, drop
++        else:
++            cur_line_y = gy
++            prev_x = None
++        prev_y = max(prev_y, gy)
++        if cur_line_y is not None and abs(gy - cur_line_y) <= y_tol:
++            prev_x = gx
++        filtered.append(w)
++    return filtered
++
++
++def split_block_paragraphs(block: Dict[str, Any]) -> List[Dict[str, Any]]:
++    """Split a block into semantic paragraphs.
++
++    Paragraph boundaries are blank-line separators (``\\n\\s*\\n``) inside the
++    block text — single ``\\n`` are line wraps within one paragraph. Each
++    returned paragraph carries:
++
++      * ``text``            — the paragraph's own text
++      * ``start`` / ``end`` — char offsets into the BLOCK text
++      * ``bbox_pts``        — union of its words' boxes (PDF points);
++                              None when the block has no mapped words
++      * ``words``           — the block's word dicts whose offsets fall in
++                              this paragraph, with offsets REBASED to the
++                              paragraph text (so ``p.text[s:e] == w.text``)
++      * ``word_coverage``   — boxed words / total words in this paragraph
++
++    Blocks without blank-line separators yield a single paragraph covering
++    the whole block (idempotent with the existing block granularity).
++    """
++    import re
++
++    text = block.get("text") or ""
++    if not text.strip():
++        return []
++
++    # find paragraph ranges [start, end) split on blank lines
++    ranges: List[Tuple[int, int]] = []
++    last_end = 0
++    for m in re.finditer(r"\n[ \t]*\n+", text):
++        if m.start() > last_end:
++            ranges.append((last_end, m.start()))
++        last_end = m.end()
++    if last_end < len(text):
++        ranges.append((last_end, len(text)))
++    if len(ranges) <= 1:
++        return [
++            {
++                "id": 0,
++                "text": text,
++                "start": 0,
++                "end": len(text),
++                "bbox_pts": block.get("bbox_pts"),
++                "words": block.get("words"),
++                "word_coverage": block.get("word_coverage", 1.0),
++            }
++        ]
++
++    words = block.get("words") or []
++    paragraphs: List[Dict[str, Any]] = []
++    for pid, (ps, pe) in enumerate(ranges):
++        para_text = text[ps:pe]
++        # words fully inside this paragraph's char range
++        members = []
++        for w in words:
++            ws, we = w.get("start"), w.get("end")
++            if ws is None or we is None:
++                continue
++            if ws >= ps and we <= pe:
++                w2 = dict(w)
++                w2["start"] = ws - ps  # rebase to paragraph text
++                w2["end"] = we - ps
++                members.append(w2)
++
++        boxes = [
++            w["bbox_pts"]
++            for w in members
++            if isinstance(w.get("bbox_pts"), list)
++        ]
++        para_box = (
++            [
++                min(b[0] for b in boxes),
++                min(b[1] for b in boxes),
++                max(b[2] for b in boxes),
++                max(b[3] for b in boxes),
++            ]
++            if boxes
++            else None
++        )
++        n_tok = len(tokenize_words(para_text))
++        paragraphs.append(
++            {
++                "id": pid,
++                "text": para_text.strip("\n"),
++                "start": ps,
++                "end": pe,
++                "bbox_pts": para_box,
++                "words": members or None,
++                "word_coverage": round(len(members) / n_tok, 4) if n_tok else 1.0,
++            }
++        )
++    return paragraphs
++
++
++def enrich_blocks(
++    blocks: List[Dict[str, Any]],
++    provider_words: Dict[int, List[Dict[str, Any]]],
++    page_rect_pts: Optional[Dict[str, float]],
++) -> Dict[str, Any]:
++    """Attach word-level geometry to a page's blocks.
++
++    Args:
++        blocks: JSONL block dicts (must contain ``id``, ``text``,
++            ``bbox_2d`` in normalized 0-1000).
++        provider_words: ``{block_id: [{text, box_2d (normalized 0-1000
++            bbox [x1,y1,x2,y2] or polygon), ...}]}`` — words already assigned
++            to the block and sorted in reading order.
++        page_rect_pts: Page rect in PDF points (for ``bbox_pts``).
++
++    Returns:
++        Dict with ``blocks`` (mutated in place: each block gains ``words``
++        and ``word_coverage``) and ``stats`` (matched/unmatched counts).
++    """
++    from glmocr.parser_result.pipeline_result import _normalized_to_pts
++
++    stats = {"glm_words": 0, "matched": 0, "unmatched": 0, "provider_dropped": 0}
++    for block in blocks:
++        block_text = block.get("text") or ""
++        tokens = tokenize_words(block_text)
++        prov = provider_words.get(block["id"], [])
++        prov_texts = [w.get("text") or "" for w in prov]
++        aligns = align_words(tokens, prov_texts)
++
++        words: List[Dict[str, Any]] = []
++        used = set()
++        for tok, pidx in zip(tokens, aligns):
++            stats["glm_words"] += 1
++            if pidx is None:
++                stats["unmatched"] += 1
++                continue
++            start, end = pidx
++            frags = prov[start:end]
++            if not frags:
++                stats["unmatched"] += 1
++                continue
++            # merge bboxes of consecutive fragments into one word box
++            boxes: List[List[float]] = [
++                w["box_2d"] for w in frags if isinstance(w.get("box_2d"), list)
++            ]
++            if not boxes:
++                stats["unmatched"] += 1
++                continue
++            min_x = min(b[0] for b in boxes)
++            min_y = min(b[1] for b in boxes)
++            max_x = max(b[2] for b in boxes)
++            max_y = max(b[3] for b in boxes)
++            merged_box = [min_x, min_y, max_x, max_y]
++            # clamp to the block bbox (the word was assigned by centroid
++            # containment; only the box edges may spill outside)
++            bb = block.get("bbox_2d")
++            if bb and len(bb) == 4:
++                merged_box = [
++                    max(bb[0], merged_box[0]),
++                    max(bb[1], merged_box[1]),
++                    min(bb[2], merged_box[2]),
++                    min(bb[3], merged_box[3]),
++                ]
++                if merged_box[0] >= merged_box[2] or merged_box[1] >= merged_box[3]:
++                    stats["unmatched"] += 1
++                    continue
++            words.append(
++                {
++                    "text": tok["token"],
++                    "start": tok["start"],
++                    "end": tok["end"],
++                    "bbox_2d": merged_box,
++                    "bbox_pts": (
++                        _normalized_to_pts(merged_box, page_rect_pts)
++                        if page_rect_pts
++                        else None
++                    ),
++                }
++            )
++            stats["matched"] += 1
++            for i in range(start, end):
++                used.add(i)
++        stats["provider_dropped"] += max(0, len(prov) - len(used))
++
++        # Geometry-consistency filter: never emit out-of-order word boxes.
++        words = filter_word_order(words)
++        stats["unmatched"] += max(0, stats["matched"] - len(words))
++
++        block["words"] = words or None
++        block["word_coverage"] = (
++            round(stats["matched"] / stats["glm_words"], 4)
++            if stats["glm_words"]
++            else 1.0
++        )
++
++    return {"blocks": blocks, "stats": stats}
++
++
++def assign_boxes_to_blocks(
++    blocks: List[Dict[str, Any]],
++    boxes: Sequence[Dict[str, Any]],
++    x_margin: float = 0.0,
++    y_margin: float = 0.0,
++) -> Dict[int, List[Dict[str, Any]]]:
++    """Assign detected word boxes to blocks by containment.
++
++    Each box is assigned to at most one block — the first block whose bbox
++    contains the box centroid (with optional margin). Boxes not contained by
++    any block are dropped. Returns ``{block_id: [words in reading order]}``.
++
++    Args:
++        blocks: JSONL blocks (``id`` + ``bbox_2d``).
++        boxes: ``[{"text", "box_2d" (normalized bbox [x1,y1,x2,y2] or 4-pt
++            polygon), ...}]``.
++    """
++    owned: Dict[int, List[Dict[str, Any]]] = {}
++    # Pre-compute block bboxes for fast containment checks.
++    block_boxes = []
++    for block in blocks:
++        bb = block.get("bbox_2d")
++        if bb and len(bb) == 4:
++            block_boxes.append(
++                (block["id"], bb[0], bb[1], bb[2], bb[3])
++            )
++    for b in boxes:
++        box2d = b.get("box_2d")
++        if not box2d:
++            continue
++        if len(box2d) == 4:
++            cx, cy = (box2d[0] + box2d[2]) / 2.0, (box2d[1] + box2d[3]) / 2.0
++        else:
++            cx, cy = box_center(box2d)
++        for bid, x1, y1, x2, y2 in block_boxes:
++            if (
++                x1 - x_margin <= cx <= x2 + x_margin
++                and y1 - y_margin <= cy <= y2 + y_margin
++            ):
++                owned.setdefault(bid, []).append(b)
++                break
++    for bid in owned:
++        owned[bid].sort(
++            key=lambda w: (
++                w.get("sort_y", 0.0),
++                w.get("sort_x", 0.0),
++            )
++        )
++        for w in owned[bid]:
++            w.pop("sort_y", None)
++            w.pop("sort_x", None)
++    return owned
++
++
++
++def sort_words_reading_order(
++    words: List[Dict[str, Any]], line_frac: float = 0.55, line_min: float = 4.0
++) -> List[Dict[str, Any]]:
++    """Sort word boxes in reading order (top-to-bottom, left-to-right).
++
++    Words are first clustered into horizontal bands using their vertical
++    centre, then each band is ordered left-to-right. Band tolerance is
++    RELATIVE to the sequence's median box height (normalized 0-1000 units):
++    tightly-leaded 18th-c verse has line pitch (~6u) BELOW any absolute
++    band that also tolerates body-text jitter — an absolute 8u band merged
++    adjacent verse lines into one band and interleaved them by cx (z-order),
++    which made the downstream monotone alignment pair tokens to zigzag
++    boxes. With line_tol = max(4, 0.55*med_h), body text (h~20, pitch~17-19)
++    and verse (h~7, pitch~6.7) both separate correctly.
++    """
++    items: List[Dict[str, Any]] = []
++    for w in words:
++        box2d = w.get("box_2d") or w.get("bbox_2d")
++        if box2d and len(box2d) == 4:
++            cy = (box2d[1] + box2d[3]) / 2.0
++            cx = (box2d[0] + box2d[2]) / 2.0
++            h = box2d[3] - box2d[1]
++        else:
++            cx = cy = 0.0
++            h = 20.0
++        items.append({"w": w, "cx": cx, "cy": cy, "h": h})
++
++    hs = sorted(it["h"] for it in items)
++    med_h = hs[len(hs) // 2] if hs else 20.0
++    line_tol = max(line_min, line_frac * med_h)
++
++    # cluster into horizontal bands by y
++    items.sort(key=lambda it: it["cy"])
++    bands: List[List[Dict[str, Any]]] = []
++    for it in items:
++        if bands:
++            band = bands[-1]
++            med = sorted(x["cy"] for x in band)[len(band) // 2]
++            if abs(it["cy"] - med) <= line_tol:
++                band.append(it)
++                continue
++        bands.append([it])
++
++    out: List[Dict[str, Any]] = []
++    for band in bands:
++        band.sort(key=lambda it: it["cx"])
++        out.extend(it["w"] for it in band)
++    return out
++

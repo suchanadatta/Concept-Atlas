@@ -5,7 +5,7 @@ Reads data/authors.csv (name, sex, life dates) and joins it to every book_id
 in the v2 index, then to the concept map's inverted index, producing one
 file the UI can load without any further computation:
 
-    Concept Maps/graph-ui/data/authors.json
+    concept_maps/graph-ui/data/authors.json
 
 Beyond the roster this answers the question the registry makes askable:
 *which concepts does each group of writers actually spend its pages on?*
@@ -30,9 +30,9 @@ sys.path.insert(0, str(REPO / "tools"))
 
 REGISTRY = REPO / "data" / "authors.csv"
 IDX_META = REPO / "models" / "jasper_index_v2" / "meta.jsonl"
-INV_INDEX = REPO / "Concept Maps" / "final" / "inverted_index.jsonl"
-GRAPH = REPO / "Concept Maps" / "final" / "concept_graph.jsonl"
-OUT = REPO / "Concept Maps" / "graph-ui" / "data" / "authors.json"
+INV_INDEX = REPO / "concept_maps" / "final" / "inverted_index.jsonl"
+GRAPH = REPO / "concept_maps" / "final" / "concept_graph.jsonl"
+OUT = REPO / "concept_maps" / "graph-ui" / "data" / "authors.json"
 
 
 def load_registry() -> dict[str, dict]:

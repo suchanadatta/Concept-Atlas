@@ -15,10 +15,13 @@ Tools, and why each exists:
                        agent can pick hybrid / pure-semantic / BM25 / keyword
                        rather than being locked to one ranking
   read_source          a page range verbatim, for when a snippet is not enough
-  find_concept         semantic lookup over the 202 concept embeddings, so a
-                       question with no literal overlap still lands
-  concept_detail       one concept with its map relations expanded 1 or 2 hops
-  concept_passages     the verbatim quotes attesting a concept
+  find_concept         semantic lookup over the concept map's embeddings, so a
+                       question with no literal overlap still lands (by name
+                       and aliases when the search server is down)
+  concept_detail       one concept with its map relations expanded 1 or 2 hops,
+                       who holds each relation, senses and the debate
+  concept_passages     the verbatim quotes attesting a concept, one per source
+                       first, each placed on its page
   query_network        the concept+document network for a query — the same
                        thing the Graph tab draws
   list_authors         the 37-creator registry, with sex and life dates
@@ -239,14 +242,27 @@ def _cite_of(book_id: str) -> str:
 
 
 # ------------------------------------------------------------- concept tools
+# The concept map is the rebuilt one (tools/atlas_map.py reads what
+# prepare_atlas.py builds for the browser), so the chat cites the same map a
+# reader browses. The retired v1 map is read only when that has not been built.
+try:
+    import atlas_map
+except Exception:  # pragma: no cover - the module sits beside this one
+    atlas_map = None
+
 _GRAPH_CACHE: dict = {}
 
 
+def _new_map() -> bool:
+    return bool(atlas_map and atlas_map.available())
+
+
 def _graph():
+    """The retired v1 map, for a checkout where the new one is not built."""
     if _GRAPH_CACHE:
         return _GRAPH_CACHE
     nodes, edges = {}, []
-    gp = REPO / "Concept Maps" / "final" / "concept_graph.jsonl"
+    gp = REPO / "concept_maps" / "final" / "concept_graph.jsonl"
     if gp.exists():
         for line in open(gp, encoding="utf-8"):
             d = json.loads(line)
@@ -255,7 +271,7 @@ def _graph():
             else:
                 edges.append(d)
     inv: dict[str, list] = {}
-    ip = REPO / "Concept Maps" / "final" / "inverted_index.jsonl"
+    ip = REPO / "concept_maps" / "final" / "inverted_index.jsonl"
     if ip.exists():
         for line in open(ip, encoding="utf-8"):
             d = json.loads(line)
@@ -264,24 +280,76 @@ def _graph():
     return _GRAPH_CACHE
 
 
+def _card(cid: str, score=None) -> dict:
+    """A concept as find_concept lists it, from the rebuilt map."""
+    g = atlas_map.graph()
+    n = g["nodes"][cid]
+    rels = [f"{atlas_map.phrase(r['type'], r['dir'])} {g['nodes'][r['other']]['label']}"
+            for r in atlas_map.neighbours(cid)[:8]]
+    return {
+        "concept_id": cid, "label": n.get("label"),
+        "category": " > ".join(n.get("category") or []),
+        "works": n.get("books"), "score": score,
+        "definition": (n.get("definition") or "")[:400],
+        "relations": rels,
+    }
+
+
 def find_concept(cites: Cites, query: str, top_k: int = 6, **_):
-    """Semantic lookup over the concept embeddings."""
+    """Concepts by meaning (the search server's concept vectors), or by name.
+
+    With the search server down, the rebuilt map is still searched by name,
+    aliases and definition words, so a named idea ("felicity") still lands.
+    """
+    top_k = max(1, min(int(top_k or 6), 20))
     try:
-        d = _post(f"{JASPER}/concepts", {"query": query, "top_k": max(1, min(int(top_k or 6), 20))})
+        d = _post(f"{JASPER}/concepts", {"query": query, "top_k": top_k})
     except Exception as e:
-        return {"error": f"concept search unavailable ({e})", "results": []}
+        d = {"error": str(e)}
     out = []
-    for c in d.get("results", []):
+    for c in d.get("results", []) or []:
+        if _new_map() and c.get("id") in atlas_map.graph()["nodes"]:
+            out.append(_card(c["id"], c.get("score")))
+            continue
         out.append({
             "concept_id": c["id"], "label": c["label"],
             "category": " > ".join(c.get("category") or []),
-            "books": c.get("books"), "score": c.get("score"),
+            "works": c.get("books"), "score": c.get("score"),
             "definition": (c.get("definition") or "")[:400],
             "relations": [
                 f"{r['relation']} {r['label']}" for r in (c.get("relations") or [])[:8]
             ],
         })
-    return {"n": len(out), "results": out}
+    if out:
+        return {"n": len(out), "match": "meaning", "results": out}
+    if not _new_map():
+        return {"error": f"concept search unavailable ({d.get('error')})", "results": []}
+    hits = atlas_map.lexical(query, top_k)
+    exact = atlas_map.resolve(query)
+    if exact:   # an exact name or alias ("wedding" is one of marriage's) goes first
+        hits = [(exact, 1.0)] + [h for h in hits if h[0] != exact][: top_k - 1]
+    return {
+        "n": len(hits), "match": "name",
+        "note": "matched by name, aliases and definition words (the meaning search is offline); "
+                "try the concept's own word if nothing fits",
+        "results": [_card(cid, s) for cid, s in hits],
+    }
+
+
+def _resolve_concept(cites: Cites, concept_id: str):
+    if _new_map():
+        cid = atlas_map.resolve(concept_id)
+        if cid:
+            return cid
+        # a name match weaker than resolve() accepts is a guess: say no concept
+        # rather than answer about the wrong one
+        hit = find_concept(cites, concept_id, top_k=1)
+        return hit["results"][0]["concept_id"] if hit.get("match") == "meaning" and hit.get("results") else None
+    g = _graph()
+    if concept_id in g["nodes"]:
+        return concept_id
+    hit = find_concept(cites, concept_id, top_k=1)
+    return hit["results"][0]["concept_id"] if hit.get("results") else None
 
 
 def concept_detail(cites: Cites, concept_id: str, hops: int = 1, **_):
@@ -290,15 +358,58 @@ def concept_detail(cites: Cites, concept_id: str, hops: int = 1, **_):
     Two hops is what answers "how does this connect to that?" — the reason the
     agent has a hop count rather than a flat neighbour list.
     """
+    cid = _resolve_concept(cites, concept_id)
+    if not cid:
+        return {"error": f"no concept {concept_id!r}"}
+    hops = 2 if str(hops) in ("2", "two") else 1
+    if not _new_map():
+        return _concept_detail_v1(cid, hops)
+    g = atlas_map.graph()
+    nodes = g["nodes"]
+    n = nodes[cid]
+    d = atlas_map.detail(cid) or {}
+
+    def ring(c, k):
+        return [{
+            "concept_id": r["other"], "label": nodes[r["other"]]["label"],
+            "relation": atlas_map.phrase(r["type"], r["dir"]),
+            "strength": atlas_map.strength(r["w"]),
+            # -1 every attesting writer rejects it .. 1 every one endorses it
+            "consensus": r.get("consensus"), "works": r.get("n_works"),
+        } for r in atlas_map.neighbours(c)[:k]]
+
+    hop1 = ring(cid, 20)
+    hop2 = []
+    if hops == 2:
+        seen = {cid} | {h["concept_id"] for h in hop1}
+        for h in hop1[:8]:
+            for r in ring(h["concept_id"], 6):
+                if r["concept_id"] in seen:
+                    continue
+                seen.add(r["concept_id"])
+                hop2.append({"via": h["label"], **r})
+    return {
+        "concept_id": cid, "label": n.get("label"),
+        "category": " > ".join(n.get("category") or []),
+        "aliases": (d.get("aliases") or n.get("aliases") or [])[:15],
+        "definition": d.get("definition") or n.get("definition") or "",
+        "senses": [{"sense": s.get("gloss") or "", "held_by": s.get("authors") or []}
+                   if isinstance(s, dict) else {"sense": str(s)} for s in (d.get("senses") or [])][:6],
+        "positions": d.get("positions") or {},
+        "debate": d.get("debate") or "",
+        "key_authors": d.get("key_authors") or n.get("key_authors") or [],
+        "n_attesting_works": n.get("books"), "n_attesting_sources": n.get("sources"),
+        "sources_by_writer_group": d.get("groups") or {},
+        "n_relations": len(atlas_map.neighbours(cid)),
+        "hop1": hop1, "hop2": hop2,
+        "note": "strength 0..1 is how strongly the corpus attests the relation; consensus runs "
+                "from -1 (every attesting writer rejects it) to 1 (every one endorses it)",
+    }
+
+
+def _concept_detail_v1(concept_id: str, hops: int):
     g = _graph()
     nodes, edges = g["nodes"], g["edges"]
-    if concept_id not in nodes:
-        hit = find_concept(cites, concept_id, top_k=1)
-        if hit.get("results"):
-            concept_id = hit["results"][0]["concept_id"]
-        else:
-            return {"error": f"no concept {concept_id!r}"}
-    hops = 2 if str(hops) in ("2", "two") else 1
     n = nodes[concept_id]
 
     def neighbours(cid):
@@ -345,32 +456,49 @@ def concept_detail(cites: Cites, concept_id: str, hops: int = 1, **_):
 
 def concept_passages(cites: Cites, concept_id: str, top_k: int = 8, **_):
     """The verbatim quotes the concept map records for a concept."""
-    g = _graph()
-    if concept_id not in g["nodes"]:
-        hit = find_concept(cites, concept_id, top_k=1)
-        if hit.get("results"):
-            concept_id = hit["results"][0]["concept_id"]
-        else:
-            return {"error": f"no concept {concept_id!r}"}
-    rows = g["inv"].get(concept_id, [])[: max(1, min(int(top_k or 8), 20))]
-    label = g["nodes"][concept_id].get("label") or concept_id
+    cid = _resolve_concept(cites, concept_id)
+    if not cid:
+        return {"error": f"no concept {concept_id!r}"}
+    top_k = max(1, min(int(top_k or 8), 20))
+    if _new_map():
+        d = atlas_map.detail(cid) or {}
+        label = d.get("label") or cid
+        # one quotation per source first, so eight passages are eight writers
+        # rather than one book's eight pages
+        rows, seen = [], set()
+        for ev in d.get("evidence") or []:
+            if ev.get("book_id") not in seen:
+                seen.add(ev.get("book_id"))
+                rows.append(ev)
+        rows += [ev for ev in d.get("evidence") or [] if ev not in rows]
+        rows = rows[:top_k]
+    else:
+        g = _graph()
+        rows = g["inv"].get(cid, [])[:top_k]
+        label = g["nodes"][cid].get("label") or cid
     out = []
-    for d in rows:
+    for ev in rows:
+        page = ev.get("page")
         m = cites.add(
-            book_id=d.get("book_id"), page=d.get("page"),
-            cite=_cite_of(d.get("book_id", "")), snippet=d.get("text") or "",
-            bbox_pts=d.get("bbox_pts"), kind="evidence",
+            book_id=ev.get("book_id"), page=page,
+            cite=_cite_of(ev.get("book_id", "")), snippet=ev.get("text") or "",
+            bbox_pts=ev.get("bbox_pts"), kind="evidence",
+            source=None if page is not None else "txt",
             # which concept this quote attests, so a reader following the
             # citation can open the concept as well as the page
-            extra={"concept_id": concept_id, "concept": label},
+            extra={"concept_id": cid, "concept": label},
         )
-        out.append({
-            "cite_as": f"[{m}]", "book_id": d.get("book_id"), "page": d.get("page"),
-            "cite": _cite_of(d.get("book_id", "")),
-            "where": _loc(d.get("page"), None), "quote": (d.get("text") or "")[:500],
-        })
-    return {"concept": g["nodes"][concept_id].get("label"), "n": len(out),
-            "how_to_cite": HOW_TO_CITE, "results": out}
+        row = {
+            "cite_as": f"[{m}]", "book_id": ev.get("book_id"), "page": page,
+            "cite": _cite_of(ev.get("book_id", "")),
+            "where": _loc(page, None if page is not None else "txt"),
+            "quote": (ev.get("text") or "")[:500],
+        }
+        if ev.get("author"):
+            row.update(author=ev["author"], year=ev.get("year"), position=ev.get("position"),
+                       note=(ev.get("note") or "")[:200])
+        out.append(row)
+    return {"concept": label, "n": len(out), "how_to_cite": HOW_TO_CITE, "results": out}
 
 
 def query_network(cites: Cites, query: str, n_concepts: int = 8, n_docs: int = 10, **_):
@@ -405,7 +533,7 @@ def query_network(cites: Cites, query: str, n_concepts: int = 8, n_docs: int = 1
 
 def list_authors(cites: Cites, sex: str = "", name: str = "", **_):
     """The author registry — sex, life dates, output, top concepts."""
-    f = REPO / "Concept Maps" / "graph-ui" / "data" / "authors.json"
+    f = REPO / "concept_maps" / "graph-ui" / "data" / "authors.json"
     if not f.exists():
         return {"error": "the author registry has not been built"}
     d = json.loads(f.read_text(encoding="utf-8"))
@@ -591,7 +719,7 @@ def compare_ideas(cites: Cites, items: list | None = None, top_k: int = 6, **_):
             "High means these texts talk about them in similar language, NOT that the "
             "authors agreed."
         ),
-        "map_relations": d.get("relations"),
+        "map_relations": d.get("between") or d.get("relations"),
         "each": per,
         "shared_ground": pack(d.get("shared"), 6),
         "shared_note": (
@@ -605,7 +733,7 @@ def compare_ideas(cites: Cites, items: list | None = None, top_k: int = 6, **_):
 def list_books(cites: Cites, author: str = "", sex: str = "",
                year_from: int = 0, year_to: int = 0, **_):
     """What the corpus actually contains — the shelf, not the passages."""
-    f = REPO / "Concept Maps" / "graph-ui" / "data" / "authors.json"
+    f = REPO / "concept_maps" / "graph-ui" / "data" / "authors.json"
     if not f.exists():
         return {"error": "the author registry has not been built"}
     d = json.loads(f.read_text(encoding="utf-8"))
@@ -1021,7 +1149,8 @@ def schemas(allow_web: bool = False):
             "function": {
                 "name": "concept_passages",
                 "description": (
-                    "The verbatim quotes the editors recorded as attesting a concept. "
+                    "The verbatim quotes the concept map records as attesting a concept, one "
+                    "source at a time, with who wrote each and whether they endorse it. "
                     "These are the strongest evidence for what a concept means in this "
                     "corpus; prefer them when the question is about the concept itself."
                 ),

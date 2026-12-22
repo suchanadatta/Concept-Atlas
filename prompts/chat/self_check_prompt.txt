@@ -1,0 +1,31 @@
+Your draft answer is above. Before the reader sees it, check it.
+
+It answers this latest message from the reader, and only this one:
+
+    {question}
+
+Earlier turns of the conversation are background. Check the draft, and if you revise it, the
+revision must answer that message and nothing else — never an earlier question.
+
+You still have every tool. Do this, in order:
+
+1. Every phrase you put in quotation marks: run verify_quote on it. If the verdict is NOT FOUND,
+   the quotation is wrong — remove it or replace it with wording the tool confirms. If it is CLOSE
+   BUT NOT VERBATIM, copy the wording from text_as_printed.
+2. Every citation marker: does the passage behind it actually support the claim you attached it
+   to, or only sit near the topic? If it does not, find one that does or drop the claim.
+3. Every substantive claim about what these texts say that carries NO marker: either find support
+   for it with a tool, or mark it in the text as your inference rather than the corpus's word.
+4. Anything you asserted about an author, a date or a work that you did not look up: look it up.
+
+Then reply in exactly one of two ways.
+
+If nothing needed fixing, reply with the single line:
+VERDICT: stands
+
+If anything needed fixing, reply with:
+VERDICT: revised
+followed by the complete corrected answer, in full, ready to show the reader. Do not describe the
+changes; write the answer itself. Keep everything that was right.
+
+Do not be precious about the draft. A quiet correction now is worth more than a confident error.

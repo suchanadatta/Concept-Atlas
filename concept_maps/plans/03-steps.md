@@ -21,7 +21,7 @@
 
 ## STEP 5: Server + hosting
 - Output: serve.py, start.sh, stop.sh, README.md; running on 0.0.0.0:8788
-- Test: curl localhost + curl 10.20.113.88:8788 (intranet bind proof); /healthz 200; playwright loads via intranet IP
+- Test: curl localhost + curl <host>:8788 (intranet bind proof); /healthz 200; playwright loads via intranet IP
 
 ## STEP 6: Verification waves + audit
 - Method: full playwright pass (screenshots), console error check, data integrity re-check, restart server and re-verify (persistence), 3× reload stability

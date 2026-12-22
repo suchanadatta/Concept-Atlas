@@ -1140,7 +1140,9 @@ function drawAnnotationsListTxt() {
 
 /* ————— helpers used by app.js ————— */
 function setReaderHighlights(conceptId) {
-  const evList = (S.data.evidence[conceptId] || []);
+  // v1 ships every concept's evidence up front; the rebuilt map fetches it with the entry
+  const evList = (S.data.evidence ? S.data.evidence[conceptId]
+    : (S.detail && S.detail.get(conceptId) || {}).evidence) || [];
   Reader.highlights = evList
     .filter(e => e.book_id && e.page)
     .map(e => ({ book_id: e.book_id, page: e.page, bbox_pts: e.bbox_pts, concept_id: conceptId, text: e.text }));

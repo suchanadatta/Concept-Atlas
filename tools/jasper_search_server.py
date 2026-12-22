@@ -555,7 +555,7 @@ def main():
     _state["cemb"] = cemb
     _state["cids"] = cids
     # concept map data for the query graph (nodes + edges + book links)
-    graph_path = Path("/store/shuvam/BMoral/Concept Maps/final/concept_graph.jsonl")
+    graph_path = (REPO / "concept_maps/final/concept_graph.jsonl")
     if graph_path.exists():
         cnodes, cedges = {}, []
         for line in open(graph_path, encoding="utf-8"):
@@ -575,7 +575,7 @@ def main():
         _state["cedges"] = cedges
         # concept -> set of book_ids (from the inverted evidence index)
         c2b = {}
-        inv_path = Path("/store/shuvam/BMoral/Concept Maps/final/inverted_index.jsonl")
+        inv_path = (REPO / "concept_maps/final/inverted_index.jsonl")
         if inv_path.exists():
             for line in open(inv_path, encoding="utf-8"):
                 d = json.loads(line)

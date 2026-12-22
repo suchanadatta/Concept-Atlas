@@ -1,5 +1,5 @@
 # GLM-OCR self-hosted configuration for the BMoral corpus
-# OCR server: local vLLM serving /store/shuvam/BMoral/models/GLM-OCR
+# OCR server: local vLLM serving models/GLM-OCR (see scripts/run_ocr.sh)
 
 server:
   host: "0.0.0.0"

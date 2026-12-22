@@ -5,8 +5,8 @@ Wants=network-online.target concept-atlas-ui.service
 
 [Service]
 Type=simple
-WorkingDirectory=/store/shuvam/BMoral
-ExecStart=/store/shuvam/BMoral/tools/zrok-share.sh
+WorkingDirectory=@REPO@
+ExecStart=@REPO@/tools/zrok-share.sh
 # A clean SIGTERM is what lets zrok unbind the share; without it the name is
 # left occupied and the next start has to sweep it.
 KillSignal=SIGTERM

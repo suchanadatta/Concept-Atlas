@@ -49,6 +49,7 @@ import argparse
 import gzip
 import hashlib
 import hmac
+import itertools
 import json
 import os
 import re
@@ -132,6 +133,12 @@ CREATE TABLE IF NOT EXISTS user_providers (
   checked_at REAL,
   check_ok   INTEGER NOT NULL DEFAULT 0,
   check_note TEXT NOT NULL DEFAULT '',
+  -- The exact configuration that the last successful/failed probe used. The
+  -- browser may edit a form after testing it; enabling must only accept a
+  -- probe for the values that will actually be sent.
+  checked_base_url  TEXT NOT NULL DEFAULT '',
+  checked_model     TEXT NOT NULL DEFAULT '',
+  checked_key_hash  TEXT NOT NULL DEFAULT '',
   updated_at REAL NOT NULL DEFAULT 0
 );
 
@@ -211,6 +218,17 @@ CREATE TABLE IF NOT EXISTS dropped_turns (
 
 def init_db() -> None:
     db().executescript(SCHEMA)
+    # The provider probe fingerprint columns were added after the first
+    # deployment. SQLite CREATE TABLE IF NOT EXISTS does not add columns to an
+    # existing table, so migrate the live chat store on startup.
+    cols = {r["name"] for r in db().execute("PRAGMA table_info(user_providers)")}
+    for name, ddl in (
+        ("checked_base_url", "ALTER TABLE user_providers ADD COLUMN checked_base_url TEXT NOT NULL DEFAULT ''"),
+        ("checked_model", "ALTER TABLE user_providers ADD COLUMN checked_model TEXT NOT NULL DEFAULT ''"),
+        ("checked_key_hash", "ALTER TABLE user_providers ADD COLUMN checked_key_hash TEXT NOT NULL DEFAULT ''"),
+    ):
+        if name not in cols:
+            db().execute(ddl)
     db().commit()
 
 
@@ -280,6 +298,71 @@ def _is_tooling_unsupported(err) -> bool:
         or "tool_call_parser" in t or "tool-call-parser" in t
 
 
+def provider_base(base: str) -> str:
+    """Canonical OpenAI-compatible base URL used by every provider call.
+
+    The account form documents a base URL such as ``https://host/v1``. Users
+    also paste the host root, and the old probe silently added ``/v1`` while
+    the real streaming request did not. Canonicalising once here keeps Test it
+    and Ask/Debate on exactly the same URL.
+    """
+    base = (base or "").strip().rstrip("/")
+    if not base:
+        return ""
+    path = urllib.parse.urlparse(base).path.rstrip("/")
+    if path.endswith("/chat/completions"):
+        base = base[: -len("/chat/completions")]
+        path = urllib.parse.urlparse(base).path.rstrip("/")
+    if not path.endswith("/v1"):
+        base += "/v1"
+    return base
+
+
+# ATLAS_API_KEY may hold several keys for one endpoint, comma-separated (the
+# Token Router deployment has eleven). Each turn starts on the next key, so the
+# load is spread, and a key the endpoint refuses (expired, out of quota, rate
+# limited) is skipped for the rest of the turn and put to the back of the queue:
+# for KEY_REST seconds after a rate or quota refusal, and for good once it is
+# reported invalid or expired. One dead key then costs a retry, not the chat.
+KEY_REST = 600
+_KEY_TURN = [0]
+_KEY_BENCHED: dict[str, float] = {}
+_KEY_LOCK = threading.Lock()
+
+
+def split_keys(spec) -> list[str]:
+    return [k.strip() for k in str(spec or "").split(",") if k.strip()]
+
+
+def key_order(spec) -> list[str]:
+    """The keys to try for one request, best first ([""] when there is none)."""
+    keys = split_keys(spec)
+    if len(keys) <= 1:
+        return keys or [""]
+    with _KEY_LOCK:
+        start = _KEY_TURN[0] % len(keys)
+        _KEY_TURN[0] += 1
+        now = time.time()
+        order = keys[start:] + keys[:start]
+        rested = [k for k in order if _KEY_BENCHED.get(k, 0) <= now]
+    return rested + [k for k in order if k not in rested]
+
+
+def bench_key(key: str, code: int, msg: str = "") -> None:
+    """Put a refused key aside: for good if it is invalid, else for KEY_REST s."""
+    if not key:
+        return
+    t = str(msg).lower()
+    forever = code == 401 and ("expired" in t or "invalid" in t or "unauthor" in t or not t)
+    with _KEY_LOCK:
+        _KEY_BENCHED[key] = float("inf") if forever else time.time() + KEY_REST
+
+
+def _provider_key_hash(key: str) -> str:
+    """Fingerprint a key without ever storing or returning the key itself."""
+    return hashlib.sha256((key or "").encode()).hexdigest()
+
+
 def probe_context(base, key=None, model=None, timeout=8):
     """What window the endpoint will actually accept.
 
@@ -289,9 +372,8 @@ def probe_context(base, key=None, model=None, timeout=8):
     reader far more than the model will take, and the turn fails at request
     time with nothing useful said about why.
     """
-    base = (base or "").rstrip("/")
-    if not base.endswith("/v1") and "/v1" not in base:
-        base += "/v1"
+    base = provider_base(base)
+    key = key_order(key)[0]
     req = urllib.request.Request(
         base + "/models",
         headers={"Authorization": f"Bearer {key}"} if key else {})
@@ -333,9 +415,10 @@ def provider_for(user_id):
     """
     row = db().execute("SELECT * FROM user_providers WHERE user_id=?", (user_id,)).fetchone()
     if row and row["enabled"] and row["base_url"] and row["model"]:
-        return {"base": row["base_url"], "key": row["api_key"], "model": row["model"],
-                "own": True}
-    return {"base": CFG["vllm"], "key": CFG["api_key"], "model": CFG["model"], "own": False}
+        return {"base": provider_base(row["base_url"]), "key": row["api_key"],
+                "model": row["model"], "own": True}
+    return {"base": provider_base(CFG["vllm"]), "key": CFG["api_key"],
+            "model": CFG["model"], "own": False}
 
 
 def mask_key(k: str) -> str:
@@ -349,9 +432,7 @@ def check_provider(base, key, model, timeout=30):
     that works, and the failure people hit is always at the first real
     request — so make that request here, with the parameters a real turn uses,
     and report exactly what came back."""
-    base = (base or "").rstrip("/")
-    if not base.endswith("/v1") and "/v1" not in base:
-        base += "/v1"
+    base = provider_base(base)
     body = {
         "model": model,
         "messages": [{"role": "user", "content": "Reply with the single word: ready"}],
@@ -407,18 +488,21 @@ def check_provider(base, key, model, timeout=30):
 def check_provider_tools(base, key, model, timeout=40):
     """The agent is useless without tool calling, so probe that too rather
     than let a reader discover it when an answer silently has no citations."""
-    base = (base or "").rstrip("/")
-    if not base.endswith("/v1") and "/v1" not in base:
-        base += "/v1"
+    base = provider_base(base)
     body = {
         "model": model,
-        "messages": [{"role": "user", "content": "Look up the weather in Paris."}],
+        "messages": [{"role": "user", "content": (
+            "You must call the get_weather tool for Paris now. Do not answer from memory, "
+            "do not explain, and do not return plain text instead of the tool call."
+        )}],
         "tools": [{"type": "function", "function": {
             "name": "get_weather", "description": "Weather for a city.",
             "parameters": {"type": "object",
                            "properties": {"city": {"type": "string"}},
                            "required": ["city"]}}}],
-        "tool_choice": "auto", "max_tokens": 64, "temperature": 0, "stream": False,
+        # Reasoning models may spend the first tokens thinking. 64 was enough
+        # for a terse model but let GLM finish with reasoning and no tool call.
+        "tool_choice": "auto", "max_tokens": 256, "temperature": 0, "stream": False,
     }
     req = urllib.request.Request(
         base + "/chat/completions", data=json.dumps(body).encode(),
@@ -436,6 +520,53 @@ def check_provider_tools(base, key, model, timeout=40):
     return {"supports_tools": called,
             "note": ("the model asked for the tool, as it should" if called
                      else "the model answered without calling the tool — citations may be thin")}
+
+
+def list_models(base, key, timeout=30):
+    """What this endpoint actually serves.
+
+    The form used to ask for a model name typed blind, and a wrong model id is
+    the failure people meet at the first request rather than in the form. Every
+    OpenAI-compatible endpoint exposes GET /models, so ask it and offer the real
+    list — along with the context window each one reports."""
+    base = provider_base(base)
+    if not base:
+        return {"ok": False, "error": "give an endpoint first"}
+    req = urllib.request.Request(
+        base + "/models",
+        headers={"Authorization": f"Bearer {key}"} if key else {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        detail = ""
+        try:
+            payload = json.loads(e.read() or b"{}")
+            err = payload.get("error")
+            detail = (err.get("message") if isinstance(err, dict) else str(err)) or ""
+        except Exception:
+            pass
+        hint = {401: "the key was rejected",
+                403: "the key is not allowed to list models",
+                404: "no such model, or the wrong base URL"}.get(e.code, "")
+        return {"ok": False, "status": e.code,
+                "error": f"HTTP {e.code}: {detail or e.reason}", "hint": hint}
+    except Exception as e:
+        return {"ok": False, "error": f"{type(e).__name__}: {e}",
+                "hint": "the endpoint could not be reached — check the base URL"}
+    out = []
+    for x in (d.get("data") or []):
+        if not isinstance(x, dict):
+            continue
+        mid = x.get("id")
+        if not mid:
+            continue
+        n = x.get("max_model_len") or x.get("context_length") or x.get("context_window")
+        out.append({"id": mid,
+                    "context": n if isinstance(n, int) and n > 0 else None,
+                    "owned_by": x.get("owned_by")})
+    out.sort(key=lambda r: r["id"])
+    return {"ok": True, "n": len(out), "models": out}
 
 
 def dropped_turns(sid: str) -> set[int]:
@@ -549,9 +680,61 @@ def book_text(book_id: str, page_from=None, page_to=None, max_chars=400_000):
 
 
 def concept_text(concept_id: str):
-    """A concept as prose: definition, category, relations and its evidence."""
-    graph = REPO / "Concept Maps" / "final" / "concept_graph.jsonl"
-    inv = REPO / "Concept Maps" / "final" / "inverted_index.jsonl"
+    """A concept as prose: definition, senses, debate, relations and its evidence."""
+    if atlas_tools.atlas_map and atlas_tools.atlas_map.available():
+        return _concept_text_atlas(concept_id)
+    return _concept_text_v1(concept_id)
+
+
+def _concept_text_atlas(concept_id: str):
+    """The same, from the rebuilt map (tools/atlas_map.py)."""
+    am = atlas_tools.atlas_map
+    cid = am.resolve(concept_id)
+    d = am.detail(cid) if cid else None
+    if not d:
+        return "", 0
+    nodes = am.graph()["nodes"]
+    label = d.get("label") or cid
+    lines = [f"CONCEPT: {label}"]
+    if d.get("category"):
+        lines.append("Category: " + " > ".join(d["category"]))
+    if d.get("aliases"):
+        lines.append("Also called: " + ", ".join(d["aliases"][:20]))
+    lines.append(f"Attested in {d.get('n_works')} works ({d.get('n_sources')} sources)"
+                 + (": " + ", ".join(f"{k} {v}" for k, v in (d.get("groups") or {}).items())
+                    if d.get("groups") else ""))
+    if d.get("definition"):
+        lines.append("Definition: " + d["definition"])
+    for s in d.get("senses") or []:
+        lines.append(f"Sense: {s.get('gloss', '')}"
+                     + (f" ({', '.join(s.get('authors') or [])})" if s.get("authors") else ""))
+    if d.get("debate"):
+        lines.append("Debate: " + d["debate"])
+    rel = []
+    for r in am.neighbours(cid)[:40]:
+        other = nodes.get(r["other"], {}).get("label", r["other"])
+        rel.append(f"  {label} --{am.phrase(r['type'], r['dir'])}--> {other}"
+                   f" (works {r.get('n_works')}, consensus {r.get('consensus')})")
+    if rel:
+        lines.append("Relations in the concept map:")
+        lines.extend(rel)
+    ev = []
+    for e in (d.get("evidence") or [])[:25]:
+        q = (e.get("text") or "").strip()
+        if q:
+            where = f"p.{e['page']}" if e.get("page") is not None else "text edition"
+            ev.append(f"  - \"{q}\" ({e.get('author', '')}, {e.get('book_id', '')} {where};"
+                      f" {e.get('position') or ''})")
+    if ev:
+        lines.append("Attested by:")
+        lines.extend(ev)
+    return "\n".join(lines), len(rel)
+
+
+def _concept_text_v1(concept_id: str):
+    """The retired v1 map, for a checkout where the new one is not built."""
+    graph = REPO / "concept_maps" / "final" / "concept_graph.jsonl"
+    inv = REPO / "concept_maps" / "final" / "inverted_index.jsonl"
     nodes, edges = {}, []
     if graph.exists():
         for line in open(graph, encoding="utf-8"):
@@ -675,10 +858,23 @@ def load_ctx_text(sid: str, cid: str) -> str:
 
 
 # --------------------------------------------------------------------- chat
+def map_size() -> str:
+    """The concept map's size in words, read from the map in use (it grows each round)."""
+    am = getattr(atlas_tools, "atlas_map", None)
+    if am and am.available():
+        m = am.graph()["meta"]
+        return (f"a concept map of {m.get('nodes', 0):,} concepts ({m.get('core', 0):,} of them "
+                f"discussed in two or more works) and {m.get('edges', 0):,} relations between them")
+    return "202 concepts and 1,099 relations between them"
+
+
+def with_map_size(prompt: str) -> str:
+    return prompt.replace("__MAP_SIZE__", map_size())
+
+
 SYSTEM_PROMPT = """You are the research assistant inside Concept Atlas, a search system over a \
 corpus of 18th-century British moral philosophy: 129 scanned volumes plus 68 clean-text editions \
-(197 indexed sources, 90,975 passages) by 37 named authors, mapped to 202 concepts and 1,099 \
-relations between them.
+(197 indexed sources, 90,975 passages) by 37 named authors, mapped to __MAP_SIZE__.
 
 YOU HAVE TOOLS. Use them. Do not answer from memory about what these texts say — look.
 
@@ -847,7 +1043,10 @@ def agent_turn(msgs, *, emit, cites, allow_web=False, max_steps=30, max_tokens=N
                 first = next(stream, None)
             else:
                 raise
-        for kind, chunk in ([first] if first else []) + list(stream):
+        # chained, not concatenated: list(stream) waited for the model to finish
+        # the whole step before a single chunk went out, so the reader saw each
+        # step's reasoning and answer arrive in one burst instead of live
+        for kind, chunk in itertools.chain([first] if first else [], stream):
             if kind == "reasoning":
                 step_reasoning.append(chunk)
                 reasoning.append(chunk)
@@ -952,6 +1151,13 @@ def agent_turn(msgs, *, emit, cites, allow_web=False, max_steps=30, max_tokens=N
 
 SELF_CHECK_PROMPT = """Your draft answer is above. Before the reader sees it, check it.
 
+It answers this latest message from the reader, and only this one:
+
+    {question}
+
+Earlier turns of the conversation are background. Check the draft, and if you revise it, the
+revision must answer that message and nothing else — never an earlier question.
+
 You still have every tool. Do this, in order:
 
 1. Every phrase you put in quotation marks: run verify_quote on it. If the verdict is NOT FOUND,
@@ -978,7 +1184,7 @@ Do not be precious about the draft. A quiet correction now is worth more than a 
 # --------------------------------------------------------------------- debate
 DEBATE_COMMON = """This is a formal debate held inside Concept Atlas, over a corpus of \
 18th-century British moral philosophy: 197 indexed sources, 90,975 passages, 37 named authors, \
-202 mapped concepts.
+__MAP_SIZE__.
 
 The motion is:
 
@@ -1194,7 +1400,8 @@ def vllm_stream(messages, max_tokens=None, temperature=0.7, tools=None, provider
     `provider` points the request at the reader's own endpoint when they have
     configured one, otherwise at this deployment's.
     """
-    pv = provider or {"base": CFG["vllm"], "key": CFG["api_key"], "model": CFG["model"]}
+    pv = dict(provider or {"base": CFG["vllm"], "key": CFG["api_key"], "model": CFG["model"]})
+    pv["base"] = provider_base(pv["base"])
     body = {
         "model": pv["model"],
         "messages": messages,
@@ -1207,24 +1414,34 @@ def vllm_stream(messages, max_tokens=None, temperature=0.7, tools=None, provider
     if tools:
         body["tools"] = tools
         body["tool_choice"] = "auto"
-    req = urllib.request.Request(
-        pv["base"].rstrip("/") + "/chat/completions",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json",
-                 **({"Authorization": f"Bearer {pv['key']}"} if pv.get("key") else {})},
-        method="POST",
-    )
-    try:
-        r = urllib.request.urlopen(req, timeout=1800)
-    except urllib.error.HTTPError as e:
-        # the body carries what actually went wrong; "HTTP Error 400" alone
-        # sent me hunting for a while
+    keys = key_order(pv.get("key"))
+    for i, key in enumerate(keys):
+        req = urllib.request.Request(
+            pv["base"] + "/chat/completions",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json",
+                     **({"Authorization": f"Bearer {key}"} if key else {})},
+            method="POST",
+        )
         try:
-            detail = json.loads(e.read() or b"{}").get("error", {})
-            msg = detail.get("message") if isinstance(detail, dict) else str(detail)
-        except Exception:
-            msg = ""
-        raise RuntimeError(f"vLLM {e.code}: {msg or e.reason}") from None
+            r = urllib.request.urlopen(req, timeout=1800)
+            break
+        except urllib.error.HTTPError as e:
+            # the body carries what actually went wrong; "HTTP Error 400" alone
+            # sent me hunting for a while
+            try:
+                detail = json.loads(e.read() or b"{}").get("error", {})
+                msg = detail.get("message") if isinstance(detail, dict) else str(detail)
+            except Exception:
+                msg = ""
+            # a refused key, or a busy upstream, is worth another key; a bad
+            # request is not, and would only fail again on every key
+            if e.code in (401, 402, 403, 429, 500, 502, 503, 504) and i + 1 < len(keys):
+                bench_key(key, e.code, msg)
+                print(f"model endpoint refused key …{key[-4:]} ({e.code}: {(msg or e.reason)[:80]}); "
+                      f"trying the next", flush=True)
+                continue
+            raise RuntimeError(f"vLLM {e.code}: {msg or e.reason}") from None
     pending: dict[int, dict] = {}
     with r:
         for raw in r:
@@ -1442,8 +1659,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.update_account()
             if p == "/auth/provider":
                 return self.set_provider()
-            if p == "/auth/provider/test":
-                return self.test_provider()
+            if p == "/auth/provider/models":
+                return self.provider_models()
             if p == "/auth/forgot":
                 return self.forgot()
             if p == "/auth/reset":
@@ -1601,68 +1818,114 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(200, {"session": dict(row)})
 
     def set_provider(self):
-        """Save the reader's own endpoint. Nothing is switched on until it has
-        been tested, so a typo cannot silently break every later answer."""
+        """Save the reader's own endpoint.
+
+        Saving with "use this instead" ticked must work on its own: requiring a
+        prior Test it click meant changing the model and hitting Save was
+        refused, the UI stayed on the old model and the chat kept using it. So
+        the verification runs here, on exactly the values being saved — a typo
+        or a dead endpoint is refused before it can silently break every later
+        answer. A matching probe that already succeeded is not repeated."""
         u = self._need_user()
         if not u:
             return
         b = self._body()
         row = db().execute("SELECT * FROM user_providers WHERE user_id=?", (u["id"],)).fetchone()
-        base = (b.get("base_url") or "").strip()
+        base = provider_base(b.get("base_url") or "")
         model = (b.get("model") or "").strip()
-        # an empty key field means "keep the one you have", not "clear it"
+        # An empty key field means "keep the one you have", not "clear it" —
+        # unless the reader has asked to drop the stored one outright.
         key = b.get("api_key")
         key = (row["api_key"] if row else "") if key is None or key == "" else key.strip()
         enabled = bool(b.get("enabled"))
         if enabled and not (base and model):
             return self._json(400, {"error": "an endpoint and a model are both needed"})
+
+        key_hash = _provider_key_hash(key)
+        already = bool(row and row["check_ok"]
+                       and row["checked_base_url"] == base
+                       and row["checked_model"] == model
+                       and row["checked_key_hash"] == key_hash)
+        note, checked_ok = (row["check_note"] if row else ""), 0
+        if enabled and not already:
+            # Test it, here. The save request already carries the exact values
+            # that would be sent, so there is nothing to gain from making the
+            # reader press a second button first.
+            res = check_provider(base, key, model)
+            if res.get("ok"):
+                res.update(check_provider_tools(base, key, model))
+            checked_ok = int(bool(res.get("ok")))
+            if res.get("ok"):
+                note = f"{res.get('model')} answered in {res.get('took_ms')}ms"
+                # The tool probe rides along, so Save reports the one thing that
+                # cannot be recovered later: a model that answers but will not
+                # call a tool produces answers with no citations at all.
+                if res.get("supports_tools"):
+                    note += " · tool calling works, so answers carry citations"
+                else:
+                    note += " · WARNING: tool calling did not work — answers may have no citations"
+            else:
+                note = res.get("error", "failed")
+            if not res.get("ok"):
+                return self._json(400, {
+                    "error": "that endpoint did not work, so it was not saved as active",
+                    "detail": res.get("error"),
+                    "hint": res.get("hint"),
+                    "result": res,
+                })
+            already = True
+        elif already:
+            checked_ok = 1
+
         now = time.time()
+        # Keep the probe with the values it describes; clear it when the row
+        # moves on to something that has not been verified.
+        keep_probe = already
+        checked_base = base if keep_probe else ""
+        checked_model = model if keep_probe else ""
+        checked_hash = key_hash if keep_probe else ""
+        check_ok = checked_ok if keep_probe else 0
+        check_note = note[:300] if keep_probe else ""
+        checked_at = now if keep_probe else None
         if row:
             db().execute(
                 "UPDATE user_providers SET base_url=?, api_key=?, model=?, enabled=?, "
-                "updated_at=? WHERE user_id=?",
-                (base, key, model, int(enabled), now, u["id"]))
+                "checked_at=?, check_ok=?, check_note=?, checked_base_url=?, checked_model=?, "
+                "checked_key_hash=?, updated_at=? WHERE user_id=?",
+                (base, key, model, int(enabled), checked_at, check_ok, check_note,
+                 checked_base, checked_model, checked_hash, now, u["id"]))
         else:
             db().execute(
-                "INSERT INTO user_providers(user_id,base_url,api_key,model,enabled,updated_at) "
-                "VALUES(?,?,?,?,?,?)", (u["id"], base, key, model, int(enabled), now))
+                "INSERT INTO user_providers(user_id,base_url,api_key,model,enabled,checked_at,"
+                "check_ok,check_note,checked_base_url,checked_model,checked_key_hash,updated_at) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (u["id"], base, key, model, int(enabled), checked_at, check_ok, check_note,
+                 checked_base, checked_model, checked_hash, now))
         db().commit()
         r = dict(db().execute("SELECT * FROM user_providers WHERE user_id=?",
                               (u["id"],)).fetchone())
         r["has_key"] = bool(r["api_key"])
         r["api_key"] = mask_key(r["api_key"])
-        return self._json(200, {"provider": r})
+        return self._json(200, {"provider": r, "verified": bool(keep_probe)})
 
-    def test_provider(self):
-        """Make a real request with the real parameters and say what happened.
+    def provider_models(self):
+        """List the models an endpoint serves, so the form can offer them.
 
-        A stored key is not a working key. This sends an actual completion and
-        then a tool call, because an agent that cannot call tools produces
-        answers with no citations, which is the failure people would otherwise
-        find out about much later."""
+        Takes the form's own values first and falls back to what is stored, so
+        the list works before anything is saved and while editing an existing
+        entry. The key is used to ask, never returned."""
         u = self._need_user()
         if not u:
             return
         b = self._body()
         row = db().execute("SELECT * FROM user_providers WHERE user_id=?", (u["id"],)).fetchone()
         base = (b.get("base_url") or (row["base_url"] if row else "") or "").strip()
-        model = (b.get("model") or (row["model"] if row else "") or "").strip()
         key = b.get("api_key")
         if key is None or key == "":
             key = row["api_key"] if row else ""
-        if not base or not model:
-            return self._json(400, {"error": "give an endpoint and a model to test"})
-        res = check_provider(base, key, model)
-        if res.get("ok"):
-            res.update(check_provider_tools(base, key, model))
-        note = (f"{res.get('model')} answered in {res.get('took_ms')}ms"
-                if res.get("ok") else res.get("error", "failed"))
-        if row:
-            db().execute(
-                "UPDATE user_providers SET checked_at=?, check_ok=?, check_note=? WHERE user_id=?",
-                (time.time(), int(bool(res.get("ok"))), note[:300], u["id"]))
-            db().commit()
-        return self._json(200, {"result": res})
+        if not base:
+            return self._json(400, {"error": "give an endpoint first"})
+        return self._json(200, {"result": list_models(base, key)})
 
     def debate_action(self, did, action):
         """pause a running debate, or hand the next speaker a moderator's point."""
@@ -1958,7 +2221,7 @@ class Handler(BaseHTTPRequestHandler):
         spoke = 0
 
         def sys_for(side):
-            head = DEBATE_COMMON.format(motion=motion, stance=side["stance"])
+            head = with_map_size(DEBATE_COMMON).format(motion=motion, stance=side["stance"])
             if side.get("persona"):
                 head += ("\n\nYou are speaking as: " + side["persona"] +
                          "\nStay in that voice, but never let it licence a claim the corpus does "
@@ -2131,7 +2394,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # This model's chat template accepts exactly one system message, at the
         # start, so the prompt and the attached context travel together.
-        system = SYSTEM_PROMPT
+        system = with_map_size(SYSTEM_PROMPT)
         # Say which way the web switch is set. Left unsaid, the model tries a
         # web_search that is not in its schema, wasting a round on a call the
         # gate then refuses.
@@ -2212,10 +2475,17 @@ class Handler(BaseHTTPRequestHandler):
             # A first draft is where quotations drift and markers get attached to
             # passages that are merely nearby. The model re-reads its own answer
             # with the tools still in hand and either stands by it or replaces it.
-            if want_check and content.strip():
+            # A reply with no quotation and no marker, and short enough to be
+            # an acknowledgement, has nothing in it to check. Checked anyway,
+            # "ready" cost thirteen tool calls and came back as the answer to
+            # the previous question.
+            checkable = len(content) > 160 or re.search(r'["“”]|\[S\d+\]', content)
+            if want_check and content.strip() and checkable:
                 emit({"type": "phase", "phase": "verify"})
                 msgs.append({"role": "assistant", "content": content})
-                msgs.append({"role": "user", "content": SELF_CHECK_PROMPT})
+                # replace, not format: the prompt is prose and may grow braces
+                msgs.append({"role": "user", "content": SELF_CHECK_PROMPT.replace(
+                    "{question}", user_msg[:1500])})
                 c_reasoning, check_text, c_trace = agent_turn(
                     msgs, emit=emit, cites=cites, allow_web=allow_web,
                     max_steps=int(b.get("check_steps", 8)),

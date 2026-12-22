@@ -99,6 +99,7 @@
   }
 
   let currentResults = null;
+  let queryMap = null;
   let currentTab = "passages";
   let sortMode = "relevance";
   let activeFacets = { author: new Set(), writer: new Set(), period: new Set(), source: new Set() };
@@ -231,6 +232,76 @@
     document.getElementById("gres-tab-passages").classList.add("active");
     renderSummary();
     renderResults();
+    // Every search now builds the concept map, rather than waiting for someone
+    // to find the Graph tab. Two reasons: the connections between the
+    // retrieved passages are part of the answer, not an extra; and the gate
+    // that decides whether the corpus covers the query at all lives on this
+    // endpoint, so a reader asking about something the library does not hold
+    // should be told on the results page, not after a click they may never make.
+    buildQueryConceptMap(q, seq);
+  }
+
+  // Fired for every query, in the background. Never blocks the result list.
+  async function buildQueryConceptMap(q, seq) {
+    const tab = document.getElementById("gres-tab-graph");
+    const host = document.getElementById("gres-coverage");
+    if (tab) tab.textContent = "Graph …";
+    try {
+      const r = await fetch("/book/api/concept_graph_proxy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, n_docs: 24, n_concepts: 12 }),
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const d = await r.json();
+      if (seq !== searchSeq) return;              // a newer search has landed
+      queryMap = d;
+      const cs = d.concepts || [];
+      if (tab) tab.textContent = cs.length ? `Graph ${cs.length}` : "Graph";
+      renderCoverage(d, cs);
+    } catch (e) {
+      if (seq !== searchSeq) return;
+      if (tab) tab.textContent = "Graph";
+      if (host) host.innerHTML = "";
+    }
+  }
+
+  // The gate's verdict, said plainly, plus the concepts the retrieved passages
+  // actually attest — clickable, because the point of showing them is to let
+  // the reader move sideways into the map.
+  function renderCoverage(d, cs) {
+    const host = document.getElementById("gres-coverage");
+    if (!host) return;
+    const gate = d.gate || "ok";
+    if (gate === "off-topic" || gate === "refused") {
+      host.className = "gres-coverage off";
+      host.innerHTML = `<b>Nothing in this corpus is about that.</b> ` +
+        `<span>${esc(d.reason || "")}</span>`;
+      return;
+    }
+    const strip = cs.slice(0, 12).map(c =>
+      `<button class="cov-c" data-cid="${esc(c.id)}" title="Open this concept">${esc(c.label || c.id)}</button>`
+    ).join("");
+    if (gate === "unattested") {
+      host.className = "gres-coverage thin";
+      host.innerHTML = `<b>Our subject, but not in these words.</b> ` +
+        `<span>${esc(d.reason || "")}</span>` +
+        (strip ? `<div class="cov-strip">${strip}</div>` : "");
+    } else {
+      host.className = "gres-coverage";
+      host.innerHTML = cs.length
+        ? `<span class="cov-lead">Concepts these passages share</span>` +
+          `<div class="cov-strip">${strip}</div>`
+        : "";
+    }
+    host.querySelectorAll(".cov-c").forEach(b => {
+      b.onclick = () => {
+        if (typeof window.openDynGraph === "function" && currentResults) {
+          window.openDynGraph(currentResults.q);
+        }
+      };
+    });
   }
 
   function showSearching(q) {

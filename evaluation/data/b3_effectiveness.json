@@ -1,0 +1,3419 @@
+{
+  "topics": 160,
+  "k": 10,
+  "deep": 100,
+  "min_evidence": 3,
+  "judged_passages": 1946,
+  "summary": {
+    "BM25": {
+      "ndcg10": 0.04,
+      "recall100": 0.0743,
+      "map": 0.0185,
+      "mrr": 0.0946
+    },
+    "dense": {
+      "ndcg10": 0.0385,
+      "recall100": 0.0436,
+      "map": 0.0197,
+      "mrr": 0.0901
+    },
+    "hybrid": {
+      "ndcg10": 0.0416,
+      "recall100": 0.0434,
+      "map": 0.0194,
+      "mrr": 0.0949
+    }
+  },
+  "hybrid_vs_dense_ndcg": {
+    "n": 160,
+    "mean_diff": 0.0031,
+    "wins": 12,
+    "losses": 4,
+    "ties": 144,
+    "t": 0.72
+  },
+  "hybrid_vs_bm25_ndcg": {
+    "n": 160,
+    "mean_diff": 0.0016,
+    "wins": 25,
+    "losses": 27,
+    "ties": 108,
+    "t": 0.18
+  },
+  "dense_vs_bm25_ndcg": {
+    "n": 160,
+    "mean_diff": -0.0015,
+    "wins": 21,
+    "losses": 26,
+    "ties": 113,
+    "t": -0.18
+  },
+  "per_topic": {
+    "BM25": [
+      {
+        "topic": "affection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "approbation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "association_of_idea",
+        "ndcg10": 0.20210734650054757,
+        "recall100": 0.3333333333333333,
+        "map": 0.08333333333333333,
+        "mrr": 0.25
+      },
+      {
+        "topic": "atheism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "beauty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "beauty_and_order",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "being_itself",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "benevolence",
+        "ndcg10": 0.07336392209936005,
+        "recall100": 0.06382978723404255,
+        "map": 0.008095834078312176,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "calm_desire",
+        "ndcg10": 0.2863459897524692,
+        "recall100": 0.10526315789473684,
+        "map": 0.06432748538011697,
+        "mrr": 1.0
+      },
+      {
+        "topic": "captivity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "chain_of_being",
+        "ndcg10": 0.22009176629808017,
+        "recall100": 0.25,
+        "map": 0.10147058823529413,
+        "mrr": 1.0
+      },
+      {
+        "topic": "character",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "character_development",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_liberty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_society",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_society_origin",
+        "ndcg10": 0.6257049680303419,
+        "recall100": 0.6666666666666666,
+        "map": 0.42857142857142855,
+        "mrr": 1.0
+      },
+      {
+        "topic": "classical_stoicism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "common_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "conscience",
+        "ndcg10": 0.0,
+        "recall100": 0.07692307692307693,
+        "map": 0.007828983161051472,
+        "mrr": 0.09090909090909091
+      },
+      {
+        "topic": "consciousness",
+        "ndcg10": 0.07839826897867533,
+        "recall100": 0.15789473684210525,
+        "map": 0.017605201815728132,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "consent",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "contract",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "conversation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "custom",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "custom_and_education",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.011904761904761904,
+        "mrr": 0.03571428571428571
+      },
+      {
+        "topic": "degrees_of_evidence",
+        "ndcg10": 0.20210734650054757,
+        "recall100": 0.3333333333333333,
+        "map": 0.08333333333333333,
+        "mrr": 0.25
+      },
+      {
+        "topic": "desire",
+        "ndcg10": 0.0,
+        "recall100": 0.14285714285714285,
+        "map": 0.005952380952380952,
+        "mrr": 0.041666666666666664
+      },
+      {
+        "topic": "devotion",
+        "ndcg10": 0.0,
+        "recall100": 0.13333333333333333,
+        "map": 0.013650793650793651,
+        "mrr": 0.07142857142857142
+      },
+      {
+        "topic": "disinterested_love",
+        "ndcg10": 0.0,
+        "recall100": 0.2,
+        "map": 0.007692307692307693,
+        "mrr": 0.038461538461538464
+      },
+      {
+        "topic": "divine_law",
+        "ndcg10": 0.0,
+        "recall100": 0.024390243902439025,
+        "map": 0.0006591957811470007,
+        "mrr": 0.02702702702702703
+      },
+      {
+        "topic": "divine_legislation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "dominion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "double_doctrine",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "duty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "election",
+        "ndcg10": 0.0,
+        "recall100": 0.125,
+        "map": 0.008928571428571428,
+        "mrr": 0.07142857142857142
+      },
+      {
+        "topic": "emulation",
+        "ndcg10": 0.0,
+        "recall100": 0.25,
+        "map": 0.009259259259259259,
+        "mrr": 0.037037037037037035
+      },
+      {
+        "topic": "enthusiasm",
+        "ndcg10": 0.0,
+        "recall100": 0.08333333333333333,
+        "map": 0.0025252525252525255,
+        "mrr": 0.030303030303030304
+      },
+      {
+        "topic": "esteem",
+        "ndcg10": 0.15642624200758548,
+        "recall100": 0.6666666666666666,
+        "map": 0.10317460317460318,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "eternal_morality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "example",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "faction",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "fatalism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "fortune",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "friendship",
+        "ndcg10": 0.07336392209936005,
+        "recall100": 0.03225806451612903,
+        "map": 0.004320276497695852,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "future_state",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "government",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "gradation",
+        "ndcg10": 0.20210734650054757,
+        "recall100": 0.3333333333333333,
+        "map": 0.08333333333333333,
+        "mrr": 0.25
+      },
+      {
+        "topic": "habit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "happiness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "honour",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "human_nature",
+        "ndcg10": 0.07839826897867533,
+        "recall100": 0.06666666666666667,
+        "map": 0.01111111111111111,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "humility",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "hypochondriack_distemper",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "ideal_world",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "imagination",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.015151515151515152,
+        "mrr": 0.045454545454545456
+      },
+      {
+        "topic": "immaterial_soul",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.022222222222222223,
+        "mrr": 0.06666666666666667
+      },
+      {
+        "topic": "immateriality",
+        "ndcg10": 0.2051166673279436,
+        "recall100": 0.16666666666666666,
+        "map": 0.06018518518518518,
+        "mrr": 0.5
+      },
+      {
+        "topic": "immortality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "improvement_of_mind",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "infinity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "instinct",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "intellect",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "intellect_moral_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "justice",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.010101010101010102,
+        "mrr": 0.030303030303030304
+      },
+      {
+        "topic": "law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "liberty",
+        "ndcg10": 0.11004588314904008,
+        "recall100": 0.022727272727272728,
+        "map": 0.005124777183600712,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "logic",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "love",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "love_of_god",
+        "ndcg10": 0.0,
+        "recall100": 0.05263157894736842,
+        "map": 0.0021929824561403508,
+        "mrr": 0.041666666666666664
+      },
+      {
+        "topic": "luxury",
+        "ndcg10": 0.0,
+        "recall100": 0.14285714285714285,
+        "map": 0.007518796992481203,
+        "mrr": 0.05263157894736842
+      },
+      {
+        "topic": "marriage",
+        "ndcg10": 0.13886244387355454,
+        "recall100": 0.08108108108108109,
+        "map": 0.01888341543513957,
+        "mrr": 0.5
+      },
+      {
+        "topic": "meekness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "miracle",
+        "ndcg10": 0.21398626473452756,
+        "recall100": 0.2,
+        "map": 0.1,
+        "mrr": 0.5
+      },
+      {
+        "topic": "moral_beauty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_fitness",
+        "ndcg10": 0.0,
+        "recall100": 0.05263157894736842,
+        "map": 0.002288329519450801,
+        "mrr": 0.043478260869565216
+      },
+      {
+        "topic": "moral_obligation",
+        "ndcg10": 0.0901000086523677,
+        "recall100": 0.125,
+        "map": 0.020833333333333332,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "moral_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.05555555555555555,
+        "map": 0.003178335074886799,
+        "mrr": 0.045454545454545456
+      },
+      {
+        "topic": "moral_world",
+        "ndcg10": 0.27487633291429087,
+        "recall100": 0.14285714285714285,
+        "map": 0.14285714285714285,
+        "mrr": 1.0
+      },
+      {
+        "topic": "mortification",
+        "ndcg10": 0.20483424751859086,
+        "recall100": 0.14285714285714285,
+        "map": 0.05952380952380952,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "natural_affection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "natural_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "natural_religion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "necessity",
+        "ndcg10": 0.0,
+        "recall100": 0.01818181818181818,
+        "map": 0.001652892561983471,
+        "mrr": 0.09090909090909091
+      },
+      {
+        "topic": "oath",
+        "ndcg10": 0.14829723057014912,
+        "recall100": 0.1111111111111111,
+        "map": 0.05555555555555555,
+        "mrr": 0.5
+      },
+      {
+        "topic": "obligation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "origin_of_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "passion",
+        "ndcg10": 0.0,
+        "recall100": 0.022727272727272728,
+        "map": 0.0015151515151515152,
+        "mrr": 0.06666666666666667
+      },
+      {
+        "topic": "paternal_authority",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "perfect_right",
+        "ndcg10": 0.4776237035032179,
+        "recall100": 0.6666666666666666,
+        "map": 0.3,
+        "mrr": 0.5
+      },
+      {
+        "topic": "perfection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "pleasure",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "positive_duty",
+        "ndcg10": 0.13565197343244778,
+        "recall100": 0.3333333333333333,
+        "map": 0.03333333333333333,
+        "mrr": 0.1
+      },
+      {
+        "topic": "positive_law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "prejudice",
+        "ndcg10": 0.09162544430476362,
+        "recall100": 0.14285714285714285,
+        "map": 0.02040816326530612,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "pride",
+        "ndcg10": 0.0,
+        "recall100": 0.13333333333333333,
+        "map": 0.008745519713261648,
+        "mrr": 0.06666666666666667
+      },
+      {
+        "topic": "private_vice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "probationary_state",
+        "ndcg10": 0.1909208661789347,
+        "recall100": 0.16666666666666666,
+        "map": 0.08333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "topic": "promise",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "property",
+        "ndcg10": 0.14829723057014912,
+        "recall100": 0.1111111111111111,
+        "map": 0.05555555555555555,
+        "mrr": 0.5
+      },
+      {
+        "topic": "prophecy",
+        "ndcg10": 0.5855700749881525,
+        "recall100": 0.5,
+        "map": 0.41666666666666663,
+        "mrr": 1.0
+      },
+      {
+        "topic": "providence",
+        "ndcg10": 0.0,
+        "recall100": 0.016666666666666666,
+        "map": 0.001282051282051282,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "public_good",
+        "ndcg10": 0.08514311764162098,
+        "recall100": 0.05,
+        "map": 0.01,
+        "mrr": 0.2
+      },
+      {
+        "topic": "reason",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reason_and_faith",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "regulation_of_love",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "religious_practice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reparation",
+        "ndcg10": 0.07839826897867533,
+        "recall100": 0.08333333333333333,
+        "map": 0.010567632850241546,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "resignation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "revelation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reward_and_punishment",
+        "ndcg10": 0.06625422345438903,
+        "recall100": 0.02631578947368421,
+        "map": 0.0029239766081871343,
+        "mrr": 0.1111111111111111
+      },
+      {
+        "topic": "ridicule",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacrament",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacramental_remembrance",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacrifice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "scale_of_being",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "scripture",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_command",
+        "ndcg10": 0.0,
+        "recall100": 0.125,
+        "map": 0.007352941176470588,
+        "mrr": 0.058823529411764705
+      },
+      {
+        "topic": "self_examination",
+        "ndcg10": 0.0,
+        "recall100": 0.14285714285714285,
+        "map": 0.008928571428571428,
+        "mrr": 0.0625
+      },
+      {
+        "topic": "self_government",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_knowledge",
+        "ndcg10": 0.0,
+        "recall100": 0.14285714285714285,
+        "map": 0.010714285714285714,
+        "mrr": 0.08333333333333333
+      },
+      {
+        "topic": "self_love",
+        "ndcg10": 0.06625422345438903,
+        "recall100": 0.041666666666666664,
+        "map": 0.004816792383535327,
+        "mrr": 0.1111111111111111
+      },
+      {
+        "topic": "self_preservation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "seneca",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "seneca_reference",
+        "ndcg10": 0.0,
+        "recall100": 0.16666666666666666,
+        "map": 0.004273504273504273,
+        "mrr": 0.02564102564102564
+      },
+      {
+        "topic": "sensus_communis",
+        "ndcg10": 0.15642624200758548,
+        "recall100": 0.6666666666666666,
+        "map": 0.08928571428571429,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "shame",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "slavery",
+        "ndcg10": 0.06943122193677727,
+        "recall100": 0.2,
+        "map": 0.020555555555555556,
+        "mrr": 0.125
+      },
+      {
+        "topic": "slavery_and_subjection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sociability",
+        "ndcg10": 0.13905617951077562,
+        "recall100": 0.25,
+        "map": 0.041666666666666664,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "soliloquy",
+        "ndcg10": 0.0,
+        "recall100": 0.2,
+        "map": 0.0125,
+        "mrr": 0.0625
+      },
+      {
+        "topic": "soul",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "spirit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "state_of_nature",
+        "ndcg10": 0.3026024134988135,
+        "recall100": 0.16666666666666666,
+        "map": 0.16666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "topic": "stoic_apathy",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_discipline",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_fate",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_indifference",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_seneca_reception",
+        "ndcg10": 0.0,
+        "recall100": 0.25,
+        "map": 0.007352941176470588,
+        "mrr": 0.029411764705882353
+      },
+      {
+        "topic": "stoicism",
+        "ndcg10": 0.06625422345438903,
+        "recall100": 0.04,
+        "map": 0.0044444444444444444,
+        "mrr": 0.1111111111111111
+      },
+      {
+        "topic": "subordination",
+        "ndcg10": 0.0,
+        "recall100": 0.25,
+        "map": 0.019230769230769232,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "substance",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "superstition",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "syllogism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "syllogistic_method",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sympathy",
+        "ndcg10": 0.0,
+        "recall100": 0.05,
+        "map": 0.0022727272727272726,
+        "mrr": 0.045454545454545456
+      },
+      {
+        "topic": "taste",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "trinity",
+        "ndcg10": 0.0,
+        "recall100": 0.07692307692307693,
+        "map": 0.00899100899100899,
+        "mrr": 0.09090909090909091
+      },
+      {
+        "topic": "university_education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "vice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virginity",
+        "ndcg10": 0.0901000086523677,
+        "recall100": 0.125,
+        "map": 0.020833333333333332,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "virtue",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virtue_and_atheism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "war",
+        "ndcg10": 0.07336392209936005,
+        "recall100": 0.05,
+        "map": 0.007142857142857143,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "will",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wisdom",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wit_and_humour",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "dense": [
+      {
+        "topic": "affection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "approbation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "association_of_idea",
+        "ndcg10": 0.46927872602275644,
+        "recall100": 0.3333333333333333,
+        "map": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "topic": "atheism",
+        "ndcg10": 0.13886244387355454,
+        "recall100": 0.041666666666666664,
+        "map": 0.020833333333333332,
+        "mrr": 0.5
+      },
+      {
+        "topic": "beauty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "beauty_and_order",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "being_itself",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "benevolence",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "calm_desire",
+        "ndcg10": 0.07336392209936005,
+        "recall100": 0.10526315789473684,
+        "map": 0.015037593984962405,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "captivity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "chain_of_being",
+        "ndcg10": 0.2984900352767555,
+        "recall100": 0.25,
+        "map": 0.1267361111111111,
+        "mrr": 1.0
+      },
+      {
+        "topic": "character",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "character_development",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_liberty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_society",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_society_origin",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "classical_stoicism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "common_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "conscience",
+        "ndcg10": 0.3714891073940902,
+        "recall100": 0.07692307692307693,
+        "map": 0.04444444444444444,
+        "mrr": 1.0
+      },
+      {
+        "topic": "consciousness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "consent",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "contract",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "conversation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "custom",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "custom_and_education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "degrees_of_evidence",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "desire",
+        "ndcg10": 0.09162544430476362,
+        "recall100": 0.14285714285714285,
+        "map": 0.02040816326530612,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "devotion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "disinterested_love",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "divine_law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "divine_legislation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "dominion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "double_doctrine",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "duty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "election",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "emulation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "enthusiasm",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "esteem",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.027777777777777776,
+        "mrr": 0.08333333333333333
+      },
+      {
+        "topic": "eternal_morality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "example",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "faction",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "fatalism",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.025641025641025644,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "fortune",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "friendship",
+        "ndcg10": 0.0,
+        "recall100": 0.03225806451612903,
+        "map": 0.0032568238213399503,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "future_state",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "government",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "gradation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "habit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "happiness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "honour",
+        "ndcg10": 0.0901000086523677,
+        "recall100": 0.125,
+        "map": 0.020833333333333332,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "human_nature",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "humility",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "hypochondriack_distemper",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "ideal_world",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "imagination",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "immaterial_soul",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "immateriality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "immortality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "improvement_of_mind",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "infinity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "instinct",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "intellect",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "intellect_moral_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "justice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "liberty",
+        "ndcg10": 0.0,
+        "recall100": 0.011363636363636364,
+        "map": 0.0010330578512396695,
+        "mrr": 0.09090909090909091
+      },
+      {
+        "topic": "logic",
+        "ndcg10": 0.19519002499605084,
+        "recall100": 0.25,
+        "map": 0.08333333333333333,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "love",
+        "ndcg10": 0.10699313236726378,
+        "recall100": 0.2,
+        "map": 0.025,
+        "mrr": 0.125
+      },
+      {
+        "topic": "love_of_god",
+        "ndcg10": 0.0,
+        "recall100": 0.10526315789473684,
+        "map": 0.011066126855600539,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "luxury",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "marriage",
+        "ndcg10": 0.0,
+        "recall100": 0.08108108108108109,
+        "map": 0.010625331213566508,
+        "mrr": 0.08333333333333333
+      },
+      {
+        "topic": "meekness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "miracle",
+        "ndcg10": 0.14606834984270645,
+        "recall100": 0.2,
+        "map": 0.05,
+        "mrr": 0.25
+      },
+      {
+        "topic": "moral_beauty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_fitness",
+        "ndcg10": 0.09478836436955078,
+        "recall100": 0.05263157894736842,
+        "map": 0.013157894736842105,
+        "mrr": 0.25
+      },
+      {
+        "topic": "moral_obligation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_world",
+        "ndcg10": 0.13743816645714543,
+        "recall100": 0.14285714285714285,
+        "map": 0.047619047619047616,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "mortification",
+        "ndcg10": 0.22009176629808017,
+        "recall100": 0.07142857142857142,
+        "map": 0.07142857142857142,
+        "mrr": 1.0
+      },
+      {
+        "topic": "natural_affection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "natural_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "natural_religion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "necessity",
+        "ndcg10": 0.0,
+        "recall100": 0.03636363636363636,
+        "map": 0.003996003996003996,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "oath",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "obligation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "origin_of_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "passion",
+        "ndcg10": 0.22400556151517553,
+        "recall100": 0.045454545454545456,
+        "map": 0.020454545454545454,
+        "mrr": 0.5
+      },
+      {
+        "topic": "paternal_authority",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "perfect_right",
+        "ndcg10": 0.9674679834891693,
+        "recall100": 1.0,
+        "map": 0.9166666666666666,
+        "mrr": 1.0
+      },
+      {
+        "topic": "perfection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "pleasure",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "positive_duty",
+        "ndcg10": 0.15642624200758548,
+        "recall100": 0.3333333333333333,
+        "map": 0.047619047619047616,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "positive_law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "prejudice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "pride",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "private_vice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "probationary_state",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "promise",
+        "ndcg10": 0.10633668103022986,
+        "recall100": 0.14285714285714285,
+        "map": 0.028571428571428574,
+        "mrr": 0.2
+      },
+      {
+        "topic": "property",
+        "ndcg10": 0.07075576072108063,
+        "recall100": 0.1111111111111111,
+        "map": 0.012345679012345678,
+        "mrr": 0.1111111111111111
+      },
+      {
+        "topic": "prophecy",
+        "ndcg10": 0.6366824387328317,
+        "recall100": 0.5,
+        "map": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "topic": "providence",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "public_good",
+        "ndcg10": 0.11004588314904008,
+        "recall100": 0.05,
+        "map": 0.016666666666666666,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "reason",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reason_and_faith",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.023809523809523808,
+        "mrr": 0.07142857142857142
+      },
+      {
+        "topic": "regulation_of_love",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "religious_practice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reparation",
+        "ndcg10": 0.07336392209936005,
+        "recall100": 0.041666666666666664,
+        "map": 0.005952380952380952,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "resignation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "revelation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reward_and_punishment",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "ridicule",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacrament",
+        "ndcg10": 0.2934556883974402,
+        "recall100": 0.15384615384615385,
+        "map": 0.0989010989010989,
+        "mrr": 1.0
+      },
+      {
+        "topic": "sacramental_remembrance",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacrifice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "scale_of_being",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "scripture",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_command",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_examination",
+        "ndcg10": 0.0,
+        "recall100": 0.14285714285714285,
+        "map": 0.009523809523809523,
+        "mrr": 0.06666666666666667
+      },
+      {
+        "topic": "self_government",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_knowledge",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_love",
+        "ndcg10": 0.18340980524840012,
+        "recall100": 0.027777777777777776,
+        "map": 0.008597883597883597,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "self_preservation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "seneca",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "seneca_reference",
+        "ndcg10": 0.0,
+        "recall100": 0.16666666666666666,
+        "map": 0.012820512820512822,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "sensus_communis",
+        "ndcg10": 0.2960819109658652,
+        "recall100": 0.3333333333333333,
+        "map": 0.16666666666666666,
+        "mrr": 0.5
+      },
+      {
+        "topic": "shame",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "slavery",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "slavery_and_subjection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sociability",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "soliloquy",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "soul",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "spirit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "state_of_nature",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_apathy",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_discipline",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_fate",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.0196078431372549,
+        "mrr": 0.058823529411764705
+      },
+      {
+        "topic": "stoic_indifference",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_seneca_reception",
+        "ndcg10": 0.3903800499921017,
+        "recall100": 0.25,
+        "map": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "topic": "stoicism",
+        "ndcg10": 0.0,
+        "recall100": 0.04,
+        "map": 0.002857142857142857,
+        "mrr": 0.07142857142857142
+      },
+      {
+        "topic": "subordination",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "substance",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "superstition",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "syllogism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "syllogistic_method",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sympathy",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "taste",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "trinity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "university_education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "vice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virginity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virtue",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virtue_and_atheism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "war",
+        "ndcg10": 0.22009176629808017,
+        "recall100": 0.05,
+        "map": 0.05,
+        "mrr": 1.0
+      },
+      {
+        "topic": "will",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wisdom",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wit_and_humour",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "hybrid": [
+      {
+        "topic": "affection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "approbation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "association_of_idea",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "atheism",
+        "ndcg10": 0.22009176629808017,
+        "recall100": 0.041666666666666664,
+        "map": 0.041666666666666664,
+        "mrr": 1.0
+      },
+      {
+        "topic": "beauty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "beauty_and_order",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "being_itself",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "benevolence",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "calm_desire",
+        "ndcg10": 0.2578753740644927,
+        "recall100": 0.15789473684210525,
+        "map": 0.05482456140350876,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "captivity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "chain_of_being",
+        "ndcg10": 0.2984900352767555,
+        "recall100": 0.25,
+        "map": 0.12896825396825395,
+        "mrr": 1.0
+      },
+      {
+        "topic": "character",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "character_development",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_liberty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_society",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "civil_society_origin",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "classical_stoicism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "common_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "conscience",
+        "ndcg10": 0.3714891073940902,
+        "recall100": 0.07692307692307693,
+        "map": 0.04444444444444444,
+        "mrr": 1.0
+      },
+      {
+        "topic": "consciousness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "consent",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "contract",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "conversation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "custom",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "custom_and_education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "degrees_of_evidence",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "desire",
+        "ndcg10": 0.09162544430476362,
+        "recall100": 0.14285714285714285,
+        "map": 0.02040816326530612,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "devotion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "disinterested_love",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "divine_law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "divine_legislation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "dominion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "double_doctrine",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "duty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "election",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "emulation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "enthusiasm",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "esteem",
+        "ndcg10": 0.0,
+        "recall100": 0.3333333333333333,
+        "map": 0.027777777777777776,
+        "mrr": 0.08333333333333333
+      },
+      {
+        "topic": "eternal_morality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "example",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "faction",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "fatalism",
+        "ndcg10": 0.20210734650054757,
+        "recall100": 0.3333333333333333,
+        "map": 0.08333333333333333,
+        "mrr": 0.25
+      },
+      {
+        "topic": "fortune",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "friendship",
+        "ndcg10": 0.0,
+        "recall100": 0.03225806451612903,
+        "map": 0.0032568238213399503,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "future_state",
+        "ndcg10": 0.0,
+        "recall100": 0.05263157894736842,
+        "map": 0.003289473684210526,
+        "mrr": 0.0625
+      },
+      {
+        "topic": "government",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "gradation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "habit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "happiness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "honour",
+        "ndcg10": 0.0901000086523677,
+        "recall100": 0.125,
+        "map": 0.020833333333333332,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "human_nature",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "humility",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "hypochondriack_distemper",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "ideal_world",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "imagination",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "immaterial_soul",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "immateriality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "immortality",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "improvement_of_mind",
+        "ndcg10": 0.11706259313796355,
+        "recall100": 0.16666666666666666,
+        "map": 0.03333333333333333,
+        "mrr": 0.2
+      },
+      {
+        "topic": "infinity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "instinct",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "intellect",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "intellect_moral_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "justice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "liberty",
+        "ndcg10": 0.0,
+        "recall100": 0.011363636363636364,
+        "map": 0.0010330578512396695,
+        "mrr": 0.09090909090909091
+      },
+      {
+        "topic": "logic",
+        "ndcg10": 0.19519002499605084,
+        "recall100": 0.25,
+        "map": 0.08333333333333333,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "love",
+        "ndcg10": 0.10699313236726378,
+        "recall100": 0.2,
+        "map": 0.025,
+        "mrr": 0.125
+      },
+      {
+        "topic": "love_of_god",
+        "ndcg10": 0.0,
+        "recall100": 0.10526315789473684,
+        "map": 0.01063264221158958,
+        "mrr": 0.09090909090909091
+      },
+      {
+        "topic": "luxury",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "marriage",
+        "ndcg10": 0.0,
+        "recall100": 0.05405405405405406,
+        "map": 0.005308880308880309,
+        "mrr": 0.07142857142857142
+      },
+      {
+        "topic": "meekness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "miracle",
+        "ndcg10": 0.14606834984270645,
+        "recall100": 0.2,
+        "map": 0.05,
+        "mrr": 0.25
+      },
+      {
+        "topic": "moral_beauty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_fitness",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_obligation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_sense",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "moral_world",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "mortification",
+        "ndcg10": 0.22009176629808017,
+        "recall100": 0.14285714285714285,
+        "map": 0.08095238095238096,
+        "mrr": 1.0
+      },
+      {
+        "topic": "natural_affection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "natural_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "natural_religion",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "necessity",
+        "ndcg10": 0.0,
+        "recall100": 0.03636363636363636,
+        "map": 0.003996003996003996,
+        "mrr": 0.07692307692307693
+      },
+      {
+        "topic": "oath",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "obligation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "origin_of_evil",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "passion",
+        "ndcg10": 0.22400556151517553,
+        "recall100": 0.045454545454545456,
+        "map": 0.020454545454545454,
+        "mrr": 0.5
+      },
+      {
+        "topic": "paternal_authority",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "perfect_right",
+        "ndcg10": 0.9674679834891693,
+        "recall100": 1.0,
+        "map": 0.9166666666666666,
+        "mrr": 1.0
+      },
+      {
+        "topic": "perfection",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "pleasure",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "positive_duty",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "positive_law",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "prejudice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "pride",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "private_vice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "probationary_state",
+        "ndcg10": 0.15130120674940675,
+        "recall100": 0.16666666666666666,
+        "map": 0.05555555555555555,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "promise",
+        "ndcg10": 0.10633668103022986,
+        "recall100": 0.14285714285714285,
+        "map": 0.028571428571428574,
+        "mrr": 0.2
+      },
+      {
+        "topic": "property",
+        "ndcg10": 0.07414861528507456,
+        "recall100": 0.1111111111111111,
+        "map": 0.013888888888888888,
+        "mrr": 0.125
+      },
+      {
+        "topic": "prophecy",
+        "ndcg10": 0.6366824387328317,
+        "recall100": 0.5,
+        "map": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "topic": "providence",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "public_good",
+        "ndcg10": 0.11004588314904008,
+        "recall100": 0.05,
+        "map": 0.016666666666666666,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "reason",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reason_and_faith",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "regulation_of_love",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "religious_practice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reparation",
+        "ndcg10": 0.07336392209936005,
+        "recall100": 0.041666666666666664,
+        "map": 0.005952380952380952,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "resignation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "revelation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "reward_and_punishment",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "ridicule",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacrament",
+        "ndcg10": 0.2984900352767555,
+        "recall100": 0.15384615384615385,
+        "map": 0.10256410256410256,
+        "mrr": 1.0
+      },
+      {
+        "topic": "sacramental_remembrance",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sacrifice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "scale_of_being",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "scripture",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_command",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_examination",
+        "ndcg10": 0.09791292534996782,
+        "recall100": 0.14285714285714285,
+        "map": 0.023809523809523808,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "self_government",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_knowledge",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "self_love",
+        "ndcg10": 0.18340980524840012,
+        "recall100": 0.041666666666666664,
+        "map": 0.011202050264550265,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "topic": "self_preservation",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "seneca",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "seneca_reference",
+        "ndcg10": 0.0,
+        "recall100": 0.16666666666666666,
+        "map": 0.013888888888888888,
+        "mrr": 0.08333333333333333
+      },
+      {
+        "topic": "sensus_communis",
+        "ndcg10": 0.2960819109658652,
+        "recall100": 0.6666666666666666,
+        "map": 0.2058823529411765,
+        "mrr": 0.5
+      },
+      {
+        "topic": "shame",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "slavery",
+        "ndcg10": 0.0,
+        "recall100": 0.06666666666666667,
+        "map": 0.0037037037037037034,
+        "mrr": 0.05555555555555555
+      },
+      {
+        "topic": "slavery_and_subjection",
+        "ndcg10": 0.17342765698823948,
+        "recall100": 0.14285714285714285,
+        "map": 0.07142857142857142,
+        "mrr": 0.5
+      },
+      {
+        "topic": "sociability",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "soliloquy",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "soul",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "spirit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "state_of_nature",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_apathy",
+        "ndcg10": 0.13032376591037065,
+        "recall100": 0.16666666666666666,
+        "map": 0.041666666666666664,
+        "mrr": 0.25
+      },
+      {
+        "topic": "stoic_discipline",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_fate",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_indifference",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "stoic_seneca_reception",
+        "ndcg10": 0.3903800499921017,
+        "recall100": 0.25,
+        "map": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "topic": "stoicism",
+        "ndcg10": 0.07839826897867533,
+        "recall100": 0.08,
+        "map": 0.011372549019607842,
+        "mrr": 0.16666666666666666
+      },
+      {
+        "topic": "subordination",
+        "ndcg10": 0.13012668333070054,
+        "recall100": 0.25,
+        "map": 0.03571428571428571,
+        "mrr": 0.14285714285714285
+      },
+      {
+        "topic": "substance",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "superstition",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "syllogism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "syllogistic_method",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "sympathy",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "taste",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "trinity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "university_education",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "vice",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virginity",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virtue",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "virtue_and_atheism",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "war",
+        "ndcg10": 0.22009176629808017,
+        "recall100": 0.05,
+        "map": 0.05,
+        "mrr": 1.0
+      },
+      {
+        "topic": "will",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wisdom",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wit",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "topic": "wit_and_humour",
+        "ndcg10": 0.0,
+        "recall100": 0.0,
+        "map": 0.0,
+        "mrr": 0.0
+      }
+    ]
+  }
+}

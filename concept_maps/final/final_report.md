@@ -5,7 +5,7 @@
 - Wave 2 double-audit: 20 files, 966 concepts re-verified (verified/*-wave2.jsonl), 95-100% verbatim PASS, coverage fraud flagged and filtered
 - Unique concept_ids after dedup: 203 (from 356 raw → 104 → 203 after verification)
 
-## Outputs (Concept Maps/final/)
+## Outputs (concept_maps/final/)
 - category_tree.json: 9 top categories, depth 2-3
 - concept_graph.jsonl: 203 nodes + 1107 edges
 - inverted_index.jsonl: 2286 paragraph entries

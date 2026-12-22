@@ -5,7 +5,7 @@ Wants=concept-atlas-jasper.service
 
 [Service]
 Type=simple
-WorkingDirectory=/store/shuvam/BMoral
+WorkingDirectory=@REPO@
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 tools/atlas_chat_server.py
 Restart=always

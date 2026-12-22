@@ -19,7 +19,7 @@ Conclusion: **vendor d3@7.9.0 full bundle + 3 woff2 fonts locally**; no CDN at r
 Findings:
 - No sudo → cannot install system systemd units or change firewall.
 - Ports 8788/8899/7331/9090 free (verified via ss).
-- Many services already bind 0.0.0.0 (5000, 8080, 5173…) → host firewall evidently permissive. [HYPOTHESIS: chosen port reachable from LAN — will verify by curling http://10.20.113.88:PORT]
+- Many services already bind 0.0.0.0 (5000, 8080, 5173…) → host firewall evidently permissive. [HYPOTHESIS: chosen port reachable from LAN — will verify by curling http://<host>:PORT]
 - Persistence plan: `setsid nohup` + PID file + start/stop scripts; attempt `crontab @reboot` as boot persistence if crontab writable.
 
 Conclusion: custom threaded Python HTTP server on **:8788**, bind 0.0.0.0, gzip + cache headers. Confidence: [VERIFIED env facts] / [HYPOTHESIS LAN reachability → test].

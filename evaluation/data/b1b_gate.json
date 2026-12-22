@@ -1,0 +1,83 @@
+{
+  "n": {
+    "IN": 60,
+    "NEAR": 25,
+    "OUT": 25
+  },
+  "auc": {
+    "max_sem": {
+      "IN_vs_OUT": 0.981,
+      "IN_vs_NEAR": 0.619
+    },
+    "mean_sem": {
+      "IN_vs_OUT": 0.989,
+      "IN_vs_NEAR": 0.541
+    },
+    "margin": {
+      "IN_vs_OUT": 0.673,
+      "IN_vs_NEAR": 0.691
+    },
+    "max_lex": {
+      "IN_vs_OUT": 0.982,
+      "IN_vs_NEAR": 0.851
+    },
+    "mean_lex": {
+      "IN_vs_OUT": 0.967,
+      "IN_vs_NEAR": 0.897
+    }
+  },
+  "stage1_dense": {
+    "threshold": 0.456,
+    "tpr": 0.967,
+    "fpr": 0.0,
+    "youden": 0.967,
+    "precision": 1.0,
+    "feature": "mean_sem"
+  },
+  "stage2_lexical": {
+    "threshold": 0.42,
+    "tpr": 1.0,
+    "fpr": 0.32,
+    "youden": -0.32,
+    "precision": 0.882,
+    "feature": "max_lex",
+    "recall_floor": 0.95
+  },
+  "confusion": {
+    "IN": {
+      "answer": 58,
+      "unattested": 0,
+      "off-topic": 2
+    },
+    "NEAR": {
+      "answer": 8,
+      "unattested": 15,
+      "off-topic": 2
+    },
+    "OUT": {
+      "answer": 0,
+      "unattested": 0,
+      "off-topic": 25
+    }
+  },
+  "recall_on_answerable": 0.967,
+  "precision_of_answering": 0.879,
+  "out_of_domain_caught": 1.0,
+  "near_domain_caught": 0.68,
+  "examples": {
+    "near_missed": [
+      "utilitarianism",
+      "greatest happiness principle",
+      "veil of ignorance",
+      "original position",
+      "the categorical ought",
+      "Mill on liberty of thought",
+      "error theory about moral facts",
+      "moral luck"
+    ],
+    "in_refused": [
+      "serve health made",
+      "living agent internal"
+    ]
+  }
+}

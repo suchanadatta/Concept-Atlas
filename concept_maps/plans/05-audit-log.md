@@ -7,7 +7,7 @@
 | 2 UI shell | PASS | page loads, 0 console errors, 0 failed requests (playwright network audit) |
 | 3 Graph engine | PASS | nodes render, hover/tooltip, click select, drag (state-probed: draggingId set, fx pinned, released), zoom/pan/fit |
 | 4 Panels & interactions | PASS | search→select (Conscience/Self-Love/Benevolence), related-concept navigation, category toggles (203→155→203), sliders (imp ≥0.96→1 node; str ≥0.89→178 edges), query highlight (rank badges), Esc/close |
-| 5 Server + hosting | PASS | curl 200 on 10.20.113.88:8788 (intranet bind proof), gzip (523KB→135KB), 304 revalidation, 404 path, healthz; restart via stop/start verified; crontab @reboot installed |
+| 5 Server + hosting | PASS | curl 200 on <host>:8788 (intranet bind proof), gzip (523KB→135KB), 304 revalidation, 404 path, healthz; restart via stop/start verified; crontab @reboot installed |
 | 6 3D mode (added mid-task) | PASS | toggle 2D⇄3D, 203 nodes + 1102 links rendered, labels (sprites), selection dimming, query highlight, search focus, fit/zoom, back to 2D |
 
 ## Bugs found & fixed (all verified fixed)
@@ -25,7 +25,7 @@
 ## Macro-audit checklist (final wave — all PASS)
 - [x] Every To-Do item completed or documented
 - [x] Full interaction battery from clean reload: 0 pageerrors, 0 failed/4xx requests
-- [x] Intranet reachability: curl on 10.20.113.88:8788 → 200 + healthz JSON
+- [x] Intranet reachability: curl on <host>:8788 → 200 + healthz JSON
 - [x] Server restart survives (stop.sh/start.sh, pidfile managed)
 - [x] Boot persistence: crontab @reboot entry installed (existing entries preserved)
 - [x] Data integrity: 203 nodes / 1102 edges / 43 queries / 202 concepts with evidence

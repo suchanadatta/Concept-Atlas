@@ -49,16 +49,17 @@ GZIP_MIN = 1400  # bytes
 import json as _json
 import urllib.parse
 
+REPO = Path(__file__).resolve().parents[2]
 BOOK_DIRS = [
-    Path("/store/shuvam/BMoral/data/full_set_pdfs/pdf"),
-    Path("/store/shuvam/BMoral/data/BMoral_pdf_collection"),
+    REPO / "data/full_set_pdfs/pdf",
+    REPO / "data/BMoral_pdf_collection",
 ]
 OCR_DIRS = [
-    Path("/store/shuvam/BMoral/outputs/full_set"),
-    Path("/store/shuvam/BMoral/outputs/corpus"),
+    REPO / "outputs/full_set",
+    REPO / "outputs/corpus",
 ]
-TXT_DIR = Path("/store/shuvam/BMoral/data/txt_books")
-ANN_DIR = Path("/store/shuvam/BMoral/Concept Maps/graph-ui/data/annotations")
+TXT_DIR = REPO / "data/txt_books"
+ANN_DIR = REPO / "concept_maps/graph-ui/data/annotations"
 ANN_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -82,6 +83,23 @@ def _find_book_pdf(book_id: str):
         if hits:
             return hits[0]
     return None
+
+
+def _scans():
+    """(book_id, pdf or None) for every scanned volume: those whose PDF is here,
+    then those whose OCR is here without it (the PDFs are a separate download)."""
+    seen = set()
+    for d in BOOK_DIRS:
+        for pdf in sorted(d.rglob("*.pdf")):
+            if pdf.stem not in seen:
+                seen.add(pdf.stem)
+                yield pdf.stem, pdf
+    for d in OCR_DIRS:
+        for jl in sorted([*d.glob("*/*.pages.jsonl"), *d.glob("*/*/*.pages.jsonl")]):
+            bid = jl.name[: -len(".pages.jsonl")]
+            if bid not in seen:
+                seen.add(bid)
+                yield bid, None
 
 
 def _find_book_jsonl(book_id: str):
@@ -189,6 +207,8 @@ class BookAPI:
                     newest = max(newest, pdf.stat().st_mtime)
                 except OSError:
                     pass
+        if not n:      # no PDFs downloaded: the shelf comes from the OCR folders
+            n = sum(1 for _ in _scans())
         return f"{n}:{newest:.0f}"
 
     @staticmethod
@@ -228,34 +248,28 @@ class BookAPI:
     @staticmethod
     def _build_library():
         books = []
-        seen = set()
-        for d in BOOK_DIRS:
-            for pdf in sorted(d.rglob("*.pdf")):
-                bid = pdf.stem
-                if bid in seen:
-                    continue
-                seen.add(bid)
-                jl = _find_book_jsonl(bid)
-                npages = 0
-                if jl:
-                    try:
-                        with open(jl, "rb") as fh:
-                            npages = sum(1 for _ in fh)
-                    except OSError:
-                        pass
-                books.append(
-                    {
-                        "book_id": bid,
-                        "author": bid.split("_")[0].title().replace("-", " ")
-                        if "_" in bid
-                        else bid.split(" ")[0],
-                        "size_mb": round(pdf.stat().st_size / 1e6, 1),
-                        "pages": npages,
-                        "has_ocr": bool(jl),
-                        "has_txt": bool(_find_book_txt(bid)),
-                        "has_md": bool(_find_book_md(bid)),
-                    }
-                )
+        for bid, pdf in _scans():
+            jl = _find_book_jsonl(bid)
+            npages = 0
+            if jl:
+                try:
+                    with open(jl, "rb") as fh:
+                        npages = sum(1 for _ in fh)
+                except OSError:
+                    pass
+            books.append(
+                {
+                    "book_id": bid,
+                    "author": bid.split("_")[0].title().replace("-", " ")
+                    if "_" in bid
+                    else bid.split(" ")[0],
+                    "size_mb": round(pdf.stat().st_size / 1e6, 1) if pdf else 0,
+                    "pages": npages,
+                    "has_ocr": bool(jl),
+                    "has_txt": bool(_find_book_txt(bid)),
+                    "has_md": bool(_find_book_md(bid)),
+                }
+            )
         return books
 
     @staticmethod
@@ -574,37 +588,35 @@ class BookAPI:
         if BookAPI._page_index is not None:
             return BookAPI._page_index
         idx = []
-        for d in BOOK_DIRS:
-            for pdf in sorted(d.rglob("*.pdf")):
-                bid = pdf.stem
-                jl = _find_book_jsonl(bid)
-                if not jl:
-                    continue
-                with open(jl, encoding="utf-8") as fh:
-                    for i, line in enumerate(fh):
-                        try:
-                            rec = _json.loads(line)
-                        except Exception:
-                            continue
-                        text = rec.get("text") or ""
-                        if not text.strip():
-                            continue
-                        blocks = []
-                        for b in rec.get("blocks") or []:
-                            bt = b.get("text") or ""
-                            if bt.strip():
-                                blocks.append(
-                                    {"text": bt, "bbox_pts": b.get("bbox_pts")}
-                                )
-                        idx.append(
-                            {
-                                "book_id": bid,
-                                "page": rec.get("page_number", i + 1),
-                                "printed": rec.get("printed_page_number"),
-                                "text_lower": text.lower(),
-                                "blocks": blocks,
-                            }
-                        )
+        for bid, _pdf in _scans():
+            jl = _find_book_jsonl(bid)
+            if not jl:
+                continue
+            with open(jl, encoding="utf-8") as fh:
+                for i, line in enumerate(fh):
+                    try:
+                        rec = _json.loads(line)
+                    except Exception:
+                        continue
+                    text = rec.get("text") or ""
+                    if not text.strip():
+                        continue
+                    blocks = []
+                    for b in rec.get("blocks") or []:
+                        bt = b.get("text") or ""
+                        if bt.strip():
+                            blocks.append(
+                                {"text": bt, "bbox_pts": b.get("bbox_pts")}
+                            )
+                    idx.append(
+                        {
+                            "book_id": bid,
+                            "page": rec.get("page_number", i + 1),
+                            "printed": rec.get("printed_page_number"),
+                            "text_lower": text.lower(),
+                            "blocks": blocks,
+                        }
+                    )
         BookAPI._page_index = idx
         return idx
 
@@ -864,12 +876,22 @@ class BookAPI:
         return BookAPI._jasper("/query_graph", body, timeout=90)
 
     @staticmethod
+    def concept_graph_proxy(query: dict, body: bytes):
+        """Documents first, then the concepts those documents attest.
+
+        Distinct from /query_graph, which matches concepts to the query
+        directly and can invent a plausible-looking map for a query the corpus
+        does not treat. This one refuses instead, and says why.
+        """
+        return BookAPI._jasper("/concept_graph", body, timeout=120)
+
+    @staticmethod
     def semantic_proxy(query: dict, body: bytes):
         return BookAPI._jasper("/semantic", body, timeout=90)
 
     @staticmethod
     def concepts_proxy(query: dict, body: bytes):
-        """Semantic search over the concept map itself (202 concept vectors)."""
+        """Semantic search over the concept map itself (one vector per concept)."""
         return BookAPI._jasper("/concepts", body, timeout=90)
 
     @staticmethod
@@ -1157,6 +1179,10 @@ class Handler(SimpleHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", 0))
                 body = self.rfile.read(length) if length else b"{}"
                 res = BookAPI.query_graph_proxy(query, body)
+            elif path == "/book/api/concept_graph_proxy":
+                length = int(self.headers.get("Content-Length", 0))
+                body = self.rfile.read(length) if length else b"{}"
+                res = BookAPI.concept_graph_proxy(query, body)
             elif path == "/book/api/semantic_proxy":
                 length = int(self.headers.get("Content-Length", 0))
                 body = self.rfile.read(length) if length else b"{}"

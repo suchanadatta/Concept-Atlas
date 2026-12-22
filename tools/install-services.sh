@@ -7,12 +7,14 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$HERE/.." && pwd)"      # the units say @REPO@ where this checkout goes
 DEST="$HOME/.config/systemd/user"
 UNITS=(concept-atlas-jasper concept-atlas-chat concept-atlas-ui concept-atlas-zrok)
 
 mkdir -p "$DEST"
 for u in "${UNITS[@]}"; do
-  install -m 0644 "$HERE/$u.service" "$DEST/$u.service"
+  sed "s|@REPO@|$REPO|g" "$HERE/$u.service" > "$DEST/$u.service"
+  chmod 0644 "$DEST/$u.service"
 done
 systemctl --user daemon-reload
 

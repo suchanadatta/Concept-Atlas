@@ -725,6 +725,194 @@ def build_query_graph(query: str, n_concepts: int = 8, n_docs: int = 24):
     }
 
 
+def _empty_graph(query: str, gate: str, reason: str, **ev):
+    """A graph with no graph in it, and the reason why.
+
+    An empty network is the honest answer for a query this corpus does not
+    treat, so it carries as much explanation as a populated one: the caller
+    renders the reason instead of an empty canvas the reader must interpret."""
+    return {
+        "query": query, "gate": gate, "reason": reason,
+        "evidence": ev, "concepts": [], "docs": [],
+        "c2c": [], "c2d": [], "d2d": [],
+    }
+
+
+# The gate, calibrated rather than guessed. See evaluation/analysis/b1_ood.py and
+# b1b_gate.py: 60 in-corpus queries sampled from the collection itself, 25
+# off-topic ones, and 25 that are moral philosophy the corpus does not contain
+# because it had not been written yet (Kant, utilitarianism, the trolley
+# problem). Measured over that set, the two failures are different and need
+# different signals:
+#
+#   * Dense similarity separates off-topic almost perfectly (AUC 0.989 on mean
+#     cosine over the top 10) and is close to useless for absent-but-adjacent
+#     (0.541 — a coin).
+#   * Lexical overlap is what knows the corpus never says "categorical
+#     imperative" (AUC 0.851).
+#
+# So it is two stages answering two questions: is this about us, and do we
+# actually have it. Thresholds are the measured operating points, chosen under
+# a floor of 95% recall on answerable queries, because refusing a reader who
+# asked a good question is a worse failure than occasionally answering one the
+# corpus cannot support. At these values: off-topic caught 100%, answerable
+# served 96.7%, absent-but-adjacent caught 68%.
+SEM_FLOOR_OFFTOPIC = 0.456   # mean cosine over top-k, below this: not our subject
+LEX_FLOOR_ATTESTED = 0.42    # best lexical overlap, below this: not attested here
+DOC_FLOOR_REFUSE = 0.30      # nothing matched at all
+
+
+def concept_graph(query: str, n_docs: int = 24, n_concepts: int = 12):
+    """A concept graph reachable only *through* the documents.
+
+    /query_graph matches concepts straight from the query embedding and looks
+    at documents only afterwards, so a query this corpus does not treat
+    ("Pokémon") still returns a confident-looking constellation of its nearest
+    recorded ideas. That answers "which recorded ideas are nearest in vector
+    space", which is not the question anyone asked.
+
+    The order here is reversed and enforced:
+
+      1. the query is tested for any footing in the corpus at all — if none of
+         its content words (or archaic variants) occur anywhere in the index it
+         is refused with that list, before any retrieval runs;
+      2. documents are retrieved with the same hybrid ranking the search page
+         shows, so the graph is always about passages the reader can open;
+      3. a concept is admitted only when a book that actually matched also
+         attests it, through the concept map's own evidence index.
+
+    So every concept node is evidence for something the corpus says about the
+    query, and a query the corpus does not cover returns nothing rather than
+    something plausible-looking. The gate and its evidence travel with the
+    result so the UI can show them rather than presenting a bare canvas.
+    """
+    q = (query or "").strip()
+    if not q:
+        return _empty_graph(q, "refused", "give a query")
+
+    # 1 — footing: has this corpus ever used these words?
+    terms = query_terms(q)
+    idf = _state.get("idf") or {}
+    known, unknown = [], []
+    for t in terms:
+        if any(v in idf for v in variants_for(t)):
+            known.append(t)
+        else:
+            unknown.append(t)
+    if terms and not known:
+        return _empty_graph(
+            q, "refused",
+            "none of these words occur anywhere in the 197 sources, so there is "
+            "nothing for a concept map to be built from.",
+            unknown_terms=unknown, known_terms=[])
+    if not terms:
+        return _empty_graph(
+            q, "refused",
+            "that is all function words — it names no topic to search for.")
+
+    # 2 — documents first
+    docs = (semantic_search(q, max(int(n_docs), 8), mode="hybrid").get("results") or [])
+    if not docs:
+        return _empty_graph(q, "refused", "no passage matched this query.",
+                            known_terms=known, unknown_terms=unknown)
+    top_score = float(docs[0].get("score") or 0.0)
+    evidence = {
+        "top_score": round(top_score, 4),
+        "top_lexical": docs[0].get("lexical"),
+        "top_semantic": docs[0].get("semantic"),
+        "known_terms": known, "unknown_terms": unknown, "n_docs": len(docs),
+    }
+    # The two signals, over the retrieved set rather than the single best hit:
+    # one passage can score well by accident, ten cannot.
+    sems = [float(d.get("semantic") or 0.0) for d in docs]
+    lexs = [float(d.get("lexical") or 0.0) for d in docs]
+    mean_sem = sum(sems) / len(sems)
+    max_lex = max(lexs) if lexs else 0.0
+    evidence.update({"mean_semantic": round(mean_sem, 4), "max_lexical": round(max_lex, 4)})
+
+    if top_score < DOC_FLOOR_REFUSE:
+        return _empty_graph(
+            q, "refused",
+            "the best passage for this query scores %.2f — too far below "
+            "anything the corpus treats to build a concept map from." % top_score,
+            **evidence)
+    if mean_sem < SEM_FLOOR_OFFTOPIC:
+        return _empty_graph(
+            q, "off-topic",
+            "this corpus is British moral philosophy printed between 1650 and "
+            "1823. Nothing in it is close to this query, so a concept map "
+            "would be invented rather than drawn.",
+            **evidence)
+    if max_lex < LEX_FLOOR_ATTESTED:
+        # Its subject, but not its vocabulary: the query is the kind of thing
+        # these books are about and yet none of them says it. Usually that
+        # means the idea postdates the collection.
+        gate = "unattested"
+    else:
+        gate = "ok"
+
+    # 3 — concepts, and only where those documents attest them
+    b2c = _state.get("b2c") or {}
+    cnodes = _state.get("cnodes") or {}
+    mass, books_for = {}, {}
+    for d in docs:
+        bid = d.get("book_id")
+        sc = float(d.get("score") or 0.0)
+        for cid in b2c.get(bid, ()):
+            mass[cid] = mass.get(cid, 0.0) + sc
+            books_for.setdefault(cid, set()).add(bid)
+    concepts, ids = [], set()
+    for cid, m in sorted(mass.items(), key=lambda kv: -kv[1])[:max(1, int(n_concepts))]:
+        n = cnodes.get(cid)
+        if not n:
+            continue
+        ids.add(cid)
+        concepts.append({
+            "id": cid,
+            "label": n.get("label", cid),
+            "score": round(float(m), 4),
+            "category": n.get("category", []),
+            "definition": (n.get("definition") or "")[:200],
+            "books": len(books_for.get(cid, ())),
+        })
+    if not concepts:
+        return _empty_graph(
+            q, "refused",
+            "the passages this query matched are not attested by any concept in "
+            "the map, so there is no concept graph for it.",
+            **evidence)
+
+    c2c = [
+        {"s": e["s"], "t": e["t"], "r": e["r"], "w": e["w"]}
+        for e in (_state.get("cedges") or [])
+        if e["s"] in ids and e["t"] in ids
+    ]
+    c2d, seen = [], set()
+    for c in concepts:
+        for d in docs:
+            if d.get("book_id") in books_for.get(c["id"], ()) and (
+                    c["id"], d.get("book_id")) not in seen:
+                seen.add((c["id"], d.get("book_id")))
+                c2d.append({"concept": c["id"], "book": d.get("book_id"), "w": 0.6})
+    d2d, by_book = [], {}
+    for i, d in enumerate(docs):
+        by_book.setdefault(d.get("book_id"), []).append(i)
+    for idxs in by_book.values():
+        for i in range(len(idxs)):
+            for j in range(i + 1, len(idxs)):
+                d2d.append({"a": idxs[i], "b": idxs[j], "w": 0.3})
+    return {
+        "query": q, "gate": gate,
+        "reason": ("the corpus is about this, but no book in it uses these "
+                   "words — often the idea is later than the collection. "
+                   "What follows is the nearest thing it does discuss.")
+                  if gate == "unattested" else "",
+        "evidence": evidence,
+        "concepts": concepts, "docs": docs,
+        "c2c": c2c, "c2d": c2d, "d2d": d2d,
+    }
+
+
 # --------------------------------------------------------- semantic graph
 # Similarity bands for passage-to-passage edges. The concept graph's relations
 # ("supports", "opposes") are editorial judgements from the concept map; a
@@ -1232,6 +1420,15 @@ class Handler(BaseHTTPRequestHandler):
                         int(req.get("n_shared", 5)),
                     ),
                 )
+            elif self.path == "/concept_graph":
+                self._json(
+                    200,
+                    concept_graph(
+                        req.get("query", ""),
+                        int(req.get("n_docs", 24)),
+                        int(req.get("n_concepts", 12)),
+                    ),
+                )
             elif self.path == "/semantic_graph":
                 self._json(
                     200,
@@ -1406,7 +1603,7 @@ def semantic_search(query: str, top_k: int, mode: str = "hybrid"):
 def concept_search(query: str, top_k: int = 20, mode: str = "hybrid"):
     """Rank the concept map itself against the query.
 
-    The 202 concept vectors were already loaded but never exposed: concept
+    The concept vectors were already loaded but never exposed: concept
     lookup in the UI was pure string matching, so a question like "what makes
     an action right?" matched no concept at all. This ranks every concept by
     cosine on its embedding, optionally blended with a label/alias lexical
@@ -1430,7 +1627,9 @@ def concept_search(query: str, top_k: int = 20, mode: str = "hybrid"):
             continue
         sem = float(csims[i])
         label_l = (node.get("label") or cid).lower()
-        alias_l = " ".join(node.get("aliases") or []).lower()
+        # every name the concept goes by (the graph file keeps ten), so
+        # "wedding" reaches marriage
+        alias_l = " ".join((_state.get("calias") or {}).get(cid) or node.get("aliases") or []).lower()
         hay = f"{label_l} {cid.replace('_', ' ')} {alias_l}"
         if words:
             hay_words = set(re.split(r"\W+", hay))
@@ -1444,6 +1643,9 @@ def concept_search(query: str, top_k: int = 20, mode: str = "hybrid"):
         else:
             lex = 0.0
         score = sem if mode == "semantic" else 0.7 * sem + 0.3 * lex
+        # among near-equal matches, the concept many works discuss before the
+        # one a single book coined (importance is 0..1, log of its weight)
+        score += 0.08 * float(node.get("importance") or 0)
         out.append(
             {
                 "id": cid,
@@ -1505,6 +1707,126 @@ def concept_search(query: str, top_k: int = 20, mode: str = "hybrid"):
     }
 
 
+# ------------------------------------------------------------ concept map
+# The map passages are joined to: the rebuilt one (tools/atlas_map.py reads
+# what prepare_atlas.py builds for the browser) when it is built, the retired
+# v1 map otherwise. Concept vectors embed "label. definition" on the document
+# side, as build_concept_vectors.py always did, and are cached by text, so a
+# new round re-embeds only the concepts whose wording changed.
+CONCEPT_CACHE = REPO / "models" / "jasper_index" / "atlas_concepts_cache.npz"
+
+
+def concept_doc(node: dict) -> str:
+    return f"{node.get('label') or node.get('id')}. {(node.get('definition') or '')[:800]}"
+
+
+def concept_vectors(cnodes: dict, model, batch_size: int = 32):
+    """(matrix, ids) for every concept, embedding only what the cache lacks."""
+    import hashlib
+
+    ids = list(cnodes)
+    texts = {cid: concept_doc(cnodes[cid]) for cid in ids}
+    h = {cid: hashlib.sha1(texts[cid].encode()).hexdigest() for cid in ids}
+    cache = {}
+    if CONCEPT_CACHE.exists():
+        z = np.load(CONCEPT_CACHE, allow_pickle=False)
+        cache = dict(zip(z["h"].tolist(), z["v"]))
+    todo = [cid for cid in ids if h[cid] not in cache]
+    if todo:
+        print(f"embedding {len(todo)} concepts ({len(ids) - len(todo)} cached)", flush=True)
+        V = model.encode([texts[c] for c in todo], normalize_embeddings=True,
+                         compression_ratio=0.3333, batch_size=batch_size,
+                         convert_to_numpy=True, show_progress_bar=False)
+        for cid, v in zip(todo, V):
+            cache[h[cid]] = v.astype(np.float16)
+        keep = set(h.values())          # drop vectors no concept uses any more
+        cache = {k: v for k, v in cache.items() if k in keep}
+        tmp = CONCEPT_CACHE.with_name(CONCEPT_CACHE.stem + ".tmp.npz")
+        np.savez(tmp, h=np.array(list(cache)), v=np.stack(list(cache.values())))
+        tmp.replace(CONCEPT_CACHE)
+    return np.stack([cache[h[c]].astype(np.float32) for c in ids]), ids
+
+
+def _concept_map_v1() -> dict:
+    graph_path = REPO / "concept_maps" / "final" / "concept_graph.jsonl"
+    inv_path = REPO / "concept_maps" / "final" / "inverted_index.jsonl"
+    if not graph_path.exists():
+        return {}
+    cnodes, cedges = {}, []
+    for line in open(graph_path, encoding="utf-8"):
+        d = json.loads(line)
+        if d.get("type") == "node":
+            cnodes[d["id"]] = d
+        else:
+            cedges.append({"s": d["source"], "t": d["target"], "r": d["relation"],
+                           "w": d.get("strength", 0.5)})
+    c2b = {}
+    if inv_path.exists():
+        for line in open(inv_path, encoding="utf-8"):
+            d = json.loads(line)
+            c2b.setdefault(d["concept_id"], set()).add(d["book_id"])
+    return {"cnodes": cnodes, "cedges": cedges, "c2b": c2b, "cmap": "v1 (retired)", "cmap_mtime": None}
+
+
+def load_concept_map(model=None) -> dict:
+    """Everything the concept endpoints read, ready to drop into _state."""
+    try:
+        import atlas_map
+    except Exception:
+        atlas_map = None
+    if atlas_map and atlas_map.available():
+        g = atlas_map.graph()
+        cnodes = g["nodes"]
+        cedges = g["edges"]          # s, t, r, w (+ c consensus, n works)
+        c2b = {cid: set(b) for cid, b in g["books"].items()}
+        out = {"cnodes": cnodes, "cedges": cedges, "c2b": c2b, "calias": g.get("aliases") or {},
+               "cmap": f"rebuilt atlas, round {g['meta'].get('round')}", "cmap_mtime": g["mtime"]}
+        if model is not None:
+            out["cemb"], out["cids"] = concept_vectors(cnodes, model)
+    else:
+        out = _concept_map_v1()
+    # the reverse join, which is what the document-gated concept graph needs:
+    # from a matched book to the concepts its evidence attests
+    b2c = {}
+    for cid, books in (out.get("c2b") or {}).items():
+        for b in books:
+            b2c.setdefault(b, []).append(cid)
+    out["b2c"] = b2c
+    return out
+
+
+def watch_concept_map(every: int = 60):
+    """Pick up a rebuilt map (a new review round) without a restart.
+
+    The new map and its vectors are built aside and swapped in whole; requests
+    keep the old map until then.
+    """
+    import threading
+
+    def loop():
+        try:
+            import atlas_map
+        except Exception:
+            return
+        while True:
+            time.sleep(every)
+            try:
+                if not atlas_map.available():
+                    continue
+                m = atlas_map.GRAPH.stat().st_mtime
+                if m == _state.get("cmap_mtime"):
+                    continue
+                time.sleep(5)            # let the builder finish writing
+                new = load_concept_map(_state.get("model"))
+                _state.update(new)
+                print(f"concept map reloaded: {len(new['cnodes'])} concepts, "
+                      f"{len(new['cedges'])} relations ({new['cmap']})", flush=True)
+            except Exception as e:     # keep serving the map already loaded
+                print(f"concept map reload failed: {e}", flush=True)
+
+    threading.Thread(target=loop, daemon=True, name="concept-map-watch").start()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8790)
@@ -1519,7 +1841,6 @@ def main():
     emb, meta, cemb, cids = load_index()
     print(
         f"index: {emb.shape[0]:,} passages, dim {emb.shape[1]}"
-        + (f"; {len(cids)} concepts" if cemb is not None else "")
     )
 
     print(f"loading Jasper on {device}…")
@@ -1534,31 +1855,11 @@ def main():
         n_books=len({m["book_id"] for m in meta}),
     )
 
-    graph_path = REPO / "Concept Maps" / "final" / "concept_graph.jsonl"
-    inv_path = REPO / "Concept Maps" / "final" / "inverted_index.jsonl"
-    if graph_path.exists():
-        cnodes, cedges = {}, []
-        for line in open(graph_path, encoding="utf-8"):
-            d = json.loads(line)
-            if d.get("type") == "node":
-                cnodes[d["id"]] = d
-            else:
-                cedges.append(
-                    {
-                        "s": d["source"],
-                        "t": d["target"],
-                        "r": d["relation"],
-                        "w": d.get("strength", 0.5),
-                    }
-                )
-        _state.update(cnodes=cnodes, cedges=cedges)
-        c2b = {}
-        if inv_path.exists():
-            for line in open(inv_path, encoding="utf-8"):
-                d = json.loads(line)
-                c2b.setdefault(d["concept_id"], set()).add(d["book_id"])
-        _state["c2b"] = c2b
-        print(f"concept map: {len(cnodes)} nodes, {len(cedges)} edges")
+    cm = load_concept_map(_state["model"])
+    _state.update(cm)
+    print(f"concept map: {len(cm.get('cnodes') or {})} nodes, {len(cm.get('cedges') or [])} edges"
+          f" ({cm.get('cmap')}); {len(_state.get('cids') or [])} concept vectors")
+    watch_concept_map()
     build_bm25_index()
 
     class DualStackServer(ThreadingHTTPServer):

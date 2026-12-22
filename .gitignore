@@ -1,81 +1,69 @@
-# BMoral — British Moral Philosophy Corpus System
-# Large data & caches — never commit
+# ── data and models: downloaded by scripts/fetch_data.py, or generated ──
+/outputs/
+/models/
+/data/*
+!/data/README.md
+!/data/authors.csv
+!/data/MANIFEST.csv
+!/data/query.tsv
+!/data/author_bio.tsv
+!/data/author_detail.md
+# the app's data, built by prepare_atlas.py from the concept atlas
+concept_maps/graph-ui/data/atlas-graph.json
+concept_maps/graph-ui/data/atlas/
+concept_maps/graph-ui/data/library-cache.json
+concept_maps/graph-ui/data/annotations/
+
+# large files, wherever they are
 *.pdf
 *.zip
 *.tar.xz
 *.npy
+*.npz
 *.safetensors
 *.pt
 *.bin
-
-# Models (weights are GB-scale; rebuild/download via scripts)
-models/GLM-OCR
-models/doctr/
-models/easyocr/
-models/hf-cache
-models/Jasper-Token-Compression-600M
-models/jasper_index/embeddings.npy
-models/jasper_index/concepts.npy
-
-# OCR outputs: images are heavy; JSONL/JSON/MD text IS committed (see allow rules)
-outputs/**/imgs/
-outputs/**/layout_vis/
-outputs/bench/
-outputs/test_*/
+*.parquet
 *.jpg
 *.png
-!docs*.png
 !vendor/**/*.png
+!docs/media/*.jpg
 
-# Raw source scans (the user re-supplies these)
-data/BMoral_pdf_collection/
-data/full_set_pdfs/
-data/drive_pdfs/
-# NOTE: data/txt_books/ IS committed (44MB primary corpus: Berkeley works,
-# Locke correspondence, Hume essays — different editions than the PDF scans)
+# ── this deployment's own settings and state ──
+# .env holds endpoints and API keys; .env.example is the committed template
+.env
+/run/
+/log/
+*.log
+*.pid
 
-# Caches & runtime
+# ── upstream clones: scripts/setup_ocr.sh fetches the one that is used ──
+/GLM-OCR/
+/Unlimited-OCR/
+
+# figures and caches written by the evaluation scripts
+evaluation/figures/
+evaluation/data/concept_support.json
+evaluation/data/_shingles.npz
+
+# the first concept map: its agents' working files are in the dataset
+# (concept_map_v1/agent_artifacts.tar.xz); only the result is tracked
+concept_maps/raw/
+concept_maps/verified/
+concept_maps/p3_verified/
+concept_maps/p3_reports/
+concept_maps/text_extracts/
+concept_maps/merged/
+concept_maps/shards*.json
+
+# ── tools and editors ──
 __pycache__/
 *.pyc
 .ruff_cache/
 .venv/
 .rigor-trash/
-*.log
-atlas.pid
 .playwright-mcp/
-
-# Node/other
 node_modules/
-
-# Concept Maps: commit the distilled knowledge graph (final/), not the
-# multi-agent intermediate audit trails (regenerable from final/)
-Concept Maps/raw/
-Concept Maps/verified/
-Concept Maps/p3_verified/
-Concept Maps/p3_reports/
-Concept Maps/text_extracts/
-Concept Maps/merged/
-Concept Maps/shards*.json
-Concept Maps/graph-ui/data/annotations/
-
-# OS
 .DS_Store
-
-# Embedded repos (upstream clones — re-clone from GitHub if needed)
-GLM-OCR/
-Unlimited-OCR/
-
-# v2 index: embeddings excluded (rebuildable); meta.jsonl >50MB also excluded
-# (rebuild via tools/build_jasper_index_v2.py)
-models/jasper_index_v2/
-session-ses_*.md
-
-# chat store: user accounts, transcripts and their context are per-deployment
-data/atlas_chat/
-
-# the deployment's own settings: endpoints, model, and possibly an API key.
-# .env.example is the template that IS committed.
-.env
-
-# derived from the corpus on disk; rebuilt automatically
-Concept Maps/graph-ui/data/library-cache.json
+/session-ses_*.md
+/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.txt

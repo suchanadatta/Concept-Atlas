@@ -2,11 +2,15 @@
 Description=Concept Atlas semantic index (Jasper)
 After=network.target
 
+# The system python3's torch install lost several packages and then torch
+# itself (no torch.distributed, no __version__). The project venv carries a
+# complete, matched stack, so the service runs from there rather than from
+# whatever the machine's shared interpreter happens to have today.
 [Service]
 Type=simple
-WorkingDirectory=/store/shuvam/BMoral
+WorkingDirectory=@REPO@
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 tools/jasper_search_server_v2.py --port 8790 --device cuda
+ExecStart=@REPO@/.venv/bin/python tools/jasper_search_server_v2.py --port 8790 --device cuda
 # Loading the model onto the GPU takes roughly twenty seconds; hold the start
 # job open until it actually answers, so whatever depends on it starts second.
 ExecStartPost=/bin/sh -c 'for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:8790/healthz && exit 0; sleep 2; done; exit 1'

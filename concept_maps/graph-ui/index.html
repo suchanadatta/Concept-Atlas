@@ -83,6 +83,14 @@
       <div class="sec">
         <h3>Layout</h3>
         <label class="check"><input id="chk-cluster" type="checkbox" checked> Cluster by category</label>
+        <label class="check" title="Each concept drawn keeps this many of its strongest relations">Links per concept
+          <select id="sel-links">
+            <option value="3" selected>3 strongest</option>
+            <option value="6">6 strongest</option>
+            <option value="12">12 strongest</option>
+            <option value="0">all</option>
+          </select>
+        </label>
         <label class="check">Labels
           <select id="sel-labels">
             <option value="few">few</option>
@@ -113,7 +121,7 @@
     <section id="panel-queries" class="panel hidden">
       <div class="sec">
         <h3>Corpus queries <button id="btn-clear-query" class="mini hidden">clear</button></h3>
-        <p class="hint"><span id="stat-queries-2">–</span> research queries the concept map was built against. Selecting one highlights its top-ranked concepts.</p>
+        <p class="hint"><span id="stat-queries-2">–</span> research queries the concept map was built against. Selecting one opens its whole-collection results, with separate women / men / joint / unattributed perspectives and the passages behind each.</p>
         <input id="query-filter" type="text" placeholder="Filter queries…" autocomplete="off">
       </div>
       <div id="query-list" class="query-list"></div>
@@ -248,7 +256,7 @@
       <table>
         <tr><td colspan="2" class="help-sec">Where things are</td></tr>
         <tr><td>Search</td><td>the corpus &#8212; 90,975 passages across 197 sources</td></tr>
-        <tr><td>Concept map</td><td>202 curated concepts and 1,099 relations between them</td></tr>
+        <tr><td>Concept map</td><td><span class="n-concepts">–</span> concepts and <span class="n-relations">–</span> relations between them</td></tr>
         <tr><td>&#128172; Ask</td><td>put a book, a page range, a concept or a search in front of the
           model and ask about it. Nothing is read that you did not attach.</td></tr>
         <tr><td>&#9878; Debate</td><td>two agents argue a motion out of the corpus, each finding
@@ -298,7 +306,7 @@
   <div id="landing">
     <div class="landing-inner">
       <h1 class="landing-title">Concept Atlas</h1>
-      <p class="landing-sub">British Moral Philosophy · 129 scanned volumes + 68 text editions · 202 concepts</p>
+      <p class="landing-sub">British Moral Philosophy · 129 scanned volumes + 68 text editions · <span class="n-concepts">–</span> concepts</p>
       <div class="landing-search">
         <svg class="icon big" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="landing-input" type="text" placeholder="Search the corpus — concepts, passages, books…  e.g. self-love, friendship, virtue" autocomplete="off" spellcheck="false">
@@ -345,6 +353,7 @@
       <button id="chat-close" title="Close (Esc)">&#215;</button>
       <span class="reader-title">Ask the corpus</span>
       <span class="ch-bar-hint">answers are grounded only in the context you attach</span>
+      <button id="chat-model" class="ch-bar-btn" title="Add or change the model and API key behind Ask and Debate">&#9881; Model &amp; API</button>
       <button id="chat-debate" class="ch-bar-btn" title="Set two agents to argue a motion from the corpus, then have a third adjudicate">&#9878; Debate</button>
     </div>
     <div id="chat-main">
@@ -443,9 +452,10 @@
     <div id="dyngraph-bar">
       <button id="dyngraph-close" title="Close (Esc)">×</button>
       <span class="reader-title" id="dyngraph-title">Query graph</span>
-      <span class="dyngraph-hint" id="dyngraph-hint">curated concepts &amp; the documents that attest them</span>
+      <span class="dyngraph-hint" id="dyngraph-hint">documents first, then the concepts those documents attest</span>
       <span class="reader-tools dg-modes">
-        <button id="dyngraph-mode-concept" class="active" title="Curated concept map: the concepts an editor recorded, and the documents attesting them">Concept</button>
+        <button id="dyngraph-mode-docmap" class="active" title="Documents first: the concepts attested by the passages this query actually matched. A query the corpus does not cover returns no map, and says why.">Concept map</button>
+        <button id="dyngraph-mode-concept" title="Concepts matched to the query directly by embedding, then the documents near them. Answers a different question: the nearest recorded ideas, whether or not the corpus is about the query.">Concepts (direct)</button>
         <button id="dyngraph-mode-semantic" title="Built from the passage embeddings alone — works even for ideas the concept map never recorded">Semantic</button>
         <button id="dyngraph-mode-overlay" title="Concepts drawn over the passage network, linked to the passages they land on">Overlay</button>
       </span>
@@ -497,6 +507,10 @@
         <button id="gres-tab-graph">Graph</button>
       </span>
     </div>
+    <!-- What the corpus can say about this query: the gate's verdict when it
+         cannot say much, and otherwise the concepts the retrieved passages
+         share. Filled by every search, not only when the Graph tab is opened. -->
+    <div id="gres-coverage" class="gres-coverage"></div>
     <div class="gres-main">
       <aside id="gres-facets" class="empty"></aside>
       <div id="gres-body"></div>
@@ -514,6 +528,7 @@
 <script src="chat.js?v=1788717937"></script>
 <script src="authors.js?v=1788717937"></script>
 <script src="app.js?v=1788717937"></script>
+<script src="atlas-detail.js?v=1"></script>
 <script src="reader.js?v=1788717937"></script>
 <script src="compare.js?v=1788717937"></script>
 <script src="landing.js?v=1788717937"></script>
