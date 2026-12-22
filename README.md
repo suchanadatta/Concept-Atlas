@@ -26,10 +26,13 @@ The app shows the atlas once it is downloaded, and the 202-concept graph otherwi
 
 ## Demo video
 
-[![Watch the Concept Atlas demo video](docs/media/demo-poster.jpg)](https://github.com/suchanadatta/Concept-Atlas/releases/download/demo-video-2026-12-16/concept-atlas-demo.mp4)
+A four-minute narrated tour of search, the page reader, the concept map and the chat.
 
-A four-minute narrated tour of search, the page reader, the concept map and the chat
-(MP4, 64 MB; also on the [release page](https://github.com/suchanadatta/Concept-Atlas/releases/tag/demo-video-2026-12-16)).
+https://github.com/user-attachments/assets/2e89ee41-78c4-4712-b45d-9bd9429817d6
+
+The 1080p file is in the repository ([docs/media/concept-atlas-demo.mp4](docs/media/concept-atlas-demo.mp4), 10 MB),
+and a higher-bitrate copy (64 MB) is on the
+[release page](https://github.com/suchanadatta/Concept-Atlas/releases/tag/demo-video-2026-12-16).
 More [tool demo videos](https://u.pcloud.link/publink/show?code=kZ3wKhJZyDImvBlxTn7iOuTx6QOBIjLxuEaX).
 
 ## Quick start

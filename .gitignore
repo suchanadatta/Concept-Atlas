@@ -27,7 +27,6 @@ concept_maps/graph-ui/data/annotations/
 *.jpg
 *.png
 !vendor/**/*.png
-!docs/media/*.jpg
 
 # ── this deployment's own settings and state ──
 # .env holds endpoints and API keys; .env.example is the committed template
