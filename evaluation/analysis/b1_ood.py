@@ -114,7 +114,7 @@ def features(hits: list[dict]) -> dict:
 
 
 def main():
-    n_in = int(sys.argv[1]) if len(sys.argv) > 1 else 50
+    n_in = int(sys.argv[1]) if len(sys.argv) > 1 else 60
     queries = ([("IN", q) for q in sample_in_domain(n_in)]
                + [("NEAR", q) for q in NEAR]
                + [("OUT", q) for q in OUT])
